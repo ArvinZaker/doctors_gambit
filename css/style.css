@@ -186,11 +186,44 @@ footer{padding:0 var(--s3) var(--s4);background:var(--leather-deep)}
   margin:var(--s2) 0 0;
 }
 .subpage-logo{display:block;margin:auto}
-.events-list{list-style:none;margin:0;padding:0;display:grid;gap:var(--s3)}
-.event-card{background:var(--leather-deep);border:3px double var(--copper);text-align:left}
-.event-card img{display:block;width:100%;height:auto}
-.event-details{padding:var(--s3)}
-.event-details p{margin:0 0 var(--s1)}
-.event-details .art-credit{font-size:.875rem;margin:var(--s2) 0 0}
-.team{padding:0}
-.team-list{display:block;max-width:24rem;margin:var(--s2) auto 0}
+.event-scroll{
+  position:relative;
+  list-style:none;
+  margin:0;
+  padding:0 clamp(var(--s2),5vw,var(--s4));
+  background:var(--parchment);
+  color:var(--ink);
+  border-inline:3px double var(--copper);
+  text-align:left;
+}
+.event-scroll::before,.event-scroll::after{
+  content:"";
+  display:block;
+  height:var(--s2);
+  margin-inline:calc(-1 * clamp(var(--s2),5vw,var(--s4)) - 12px);
+  background:var(--walnut);
+  border:3px double var(--pale-gold);
+  border-radius:var(--s2);
+  box-shadow:0 3px 8px var(--leather-deep);
+}
+.event-scroll>li+li{border-top:1px solid var(--copper)}
+.event-entry{padding:var(--s3) 0}
+.event-entry h2{color:var(--oxblood);margin:0 0 var(--s1)}
+.event-date{margin:0 0 var(--s1);font-family:var(--font-heading);color:var(--oxblood)}
+.event-when{font-weight:600;margin-bottom:var(--s1)}
+.event-content{display:grid;gap:var(--s2);align-items:start;margin-top:var(--s3)}
+.event-entry figure{margin:0}
+.event-post{font-weight:600}
+@media (min-width:600px){
+  .event-content{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+.event-entry img{display:block;width:100%;height:auto}
+.event-entry figcaption{font-size:.875rem;margin-top:4px}
+.event-entry a{color:var(--oxblood)}
+.event-entry a:focus-visible{outline-color:var(--oxblood)}
+.about-section{padding:var(--s3) 0;text-align:left}
+.about-section+.about-section{border-top:1px solid var(--copper)}
+.about-section p:last-child{margin-bottom:0}
+.about-links{margin:0;padding-left:1.2em}
+.about-links li+li{margin-top:var(--s1)}
+.team-list{display:block;max-width:24rem;margin:var(--s2) 0 0}

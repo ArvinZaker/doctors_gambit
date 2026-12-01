@@ -243,6 +243,11 @@ footer{padding:0 var(--s3) var(--s4);background:var(--leather-deep)}
     3px 18%,6px 15%,0 9%,4px 5%
   );
 }
+.scroll-sheet:has(.scroll-extra)::before{
+  background-position:top center;
+  background-size:100% auto;
+  background-repeat:repeat-y;
+}
 .event-scroll{list-style:none;margin:0;padding:0}
 .event-scroll>li+li{border-top:3px double var(--scroll-edge)}
 .event-entry{padding:var(--s3) 0}
@@ -270,6 +275,27 @@ footer{padding:0 var(--s3) var(--s4);background:var(--leather-deep)}
   margin:var(--s2) 0 0;
   text-align:center;
 }
+.scroll-extra{
+  display:grid;
+  place-items:center;
+  min-height:7rem;
+  font:1.5rem/1 var(--font-body);
+}
+.scroll-more:not([hidden]){
+  display:inline-grid;
+  place-items:center;
+  width:44px;
+  height:44px;
+  padding:0;
+  margin-top:var(--s2);
+  border:1px solid var(--copper);
+  border-radius:50%;
+  background:var(--leather-deep);
+  color:var(--pale-gold);
+  font:1.5rem/1 var(--font-symbol);
+  cursor:pointer;
+}
+.scroll-more:hover{border-color:var(--pale-gold);color:var(--text)}
 .about-section{padding:var(--s3) 0;text-align:left}
 .about-section+.about-section{border-top:1px solid var(--copper)}
 .about-section p:last-child{margin-bottom:0}

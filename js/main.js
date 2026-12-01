@@ -2,24 +2,42 @@
   'use strict';
   var board = document.getElementById('board');
   var status = document.getElementById('board-status');
-  if (!board || !status) return;
+  var picker = document.getElementById('piece-picker');
+  var guide = document.getElementById('piece-guide');
+  if (!board || !status || !picker || !guide) return;
+
+  var pieces = {
+    knight: { name: 'Knight', glyph: '♞', guide: 'The knight moves in an L shape, two squares in one direction and one across.' },
+    bishop: { name: 'Bishop', glyph: '♝', guide: 'The bishop moves any number of squares diagonally.' },
+    rook: { name: 'Rook', glyph: '♜', guide: 'The rook moves any number of squares along a rank or file.' },
+    queen: { name: 'Queen', glyph: '♛', guide: 'The queen moves any number of squares along a rank, file or diagonal.' },
+    king: { name: 'King', glyph: '♚', guide: 'The king moves one square in any direction.' },
+    pawn: { name: 'Pawn', glyph: '♟', guide: 'This white pawn moves toward rank 8. It can move one square forward, or two from rank 2. It captures diagonally and promotes on rank 8.' }
+  };
+  var selection = 'knight';
 
   var FILES = 'abcdefgh';
-  var JUMPS = [[1,2],[2,1],[2,-1],[1,-2],[-1,-2],[-2,-1],[-2,1],[-1,2]];
   var cells = []; // cells[rank index 0..7 top to bottom][file 0..7]
   var focus = { r: 4, c: 4 };   // e4
-  var knight = { r: 4, c: 4 };
+  var position = { r: 4, c: 4 };
 
   function name(r, c) { return FILES[c] + (8 - r); }
 
-  function movesFrom(r, c) {
-    var out = [];
-    JUMPS.forEach(function (j) {
-      var rr = r + j[0], cc = c + j[1];
-      if (rr >= 0 && rr < 8 && cc >= 0 && cc < 8) out.push([rr, cc]);
-    });
-    out.sort(function (a, b) { return name(a[0], a[1]) < name(b[0], b[1]) ? -1 : 1; });
-    return out;
+  function canMove(r, c) {
+    var dr = r - position.r;
+    var dc = c - position.c;
+    var rankGap = Math.abs(dr);
+    var fileGap = Math.abs(dc);
+    if (rankGap === 0 && fileGap === 0) return false;
+
+    switch (selection) {
+      case 'knight': return rankGap * fileGap === 2;
+      case 'bishop': return rankGap === fileGap;
+      case 'rook': return rankGap === 0 || fileGap === 0;
+      case 'queen': return rankGap === fileGap || rankGap === 0 || fileGap === 0;
+      case 'king': return Math.max(rankGap, fileGap) === 1;
+      case 'pawn': return dc === 0 && (dr === -1 || (position.r === 6 && dr === -2));
+    }
   }
 
   function list(names) {
@@ -28,23 +46,27 @@
   }
 
   function render(announce) {
-    var moves = movesFrom(knight.r, knight.c);
-    var isMove = {};
-    moves.forEach(function (m) { isMove[m[0] + ',' + m[1]] = true; });
+    var piece = pieces[selection];
+    var destinations = [];
     for (var r = 0; r < 8; r++) {
       for (var c = 0; c < 8; c++) {
         var b = cells[r][c];
-        var has = r === knight.r && c === knight.c;
-        var mv = !!isMove[r + ',' + c];
-        b.className = 'sq ' + ((c + (8 - r)) % 2 === 1 ? 'light' : 'dark') + (has ? ' has-knight' : '') + (mv ? ' is-move' : '');
-        b.innerHTML = has ? '<span class="knight" aria-hidden="true">♞</span>' : '';
-        b.setAttribute('aria-label', name(r, c) + (has ? ', knight' : mv ? ', knight can move here' : ''));
+        var has = r === position.r && c === position.c;
+        var move = canMove(r, c);
+        var square = name(r, c);
+        if (move) destinations.push(square);
+        b.className = 'sq ' + ((r + c) % 2 === 0 ? 'light' : 'dark') +
+          (has ? ' has-piece' : '') + (move ? ' is-move' : '');
+        b.innerHTML = has ? '<span class="board-piece" aria-hidden="true">' + piece.glyph + '</span>' : '';
+        b.setAttribute('aria-label', square + (has ? ', ' + selection : move ? ', ' + selection + ' can move here' : ''));
         b.tabIndex = (r === focus.r && c === focus.c) ? 0 : -1;
       }
     }
     if (announce) {
-      status.textContent = 'Knight on ' + name(knight.r, knight.c) + ' can move to ' +
-        list(moves.map(function (m) { return name(m[0], m[1]); })) + '.';
+      var origin = piece.name + ' on ' + name(position.r, position.c);
+      status.textContent = destinations.length
+        ? origin + ' can move to ' + list(destinations.sort()) + '.'
+        : origin + ' has no moves.';
     }
   }
 
@@ -79,8 +101,8 @@
   board.addEventListener('click', function (e) {
     var b = e.target.closest('button');
     if (!b) return;
-    knight = { r: +b.dataset.r, c: +b.dataset.c };
-    focus = { r: knight.r, c: knight.c };
+    position = { r: +b.dataset.r, c: +b.dataset.c };
+    focus = position;
     render(true);
     cells[focus.r][focus.c].focus();
   });
@@ -100,6 +122,18 @@
     e.preventDefault();
   });
 
+  picker.addEventListener('click', function (e) {
+    var button = e.target.closest('button[data-piece]');
+    if (!button) return;
+    selection = button.dataset.piece;
+    picker.querySelector('[aria-pressed="true"]').setAttribute('aria-pressed', 'false');
+    button.setAttribute('aria-pressed', 'true');
+    guide.textContent = pieces[selection].guide;
+    document.getElementById('play').textContent = 'Where can a ' + selection + ' go?';
+    render(true);
+  });
+
   build();
+  picker.hidden = false;
   render(true);
 })();

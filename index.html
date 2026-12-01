@@ -68,19 +68,40 @@
     <section class="board-section" aria-labelledby="play">
       <p class="label">Try it</p>
       <h2 id="play">Where can a knight go?</h2>
-      <p>Choose any square to place a knight there. The squares it can jump to are marked with a dot.</p>
-      <div id="board" class="board">
+      <p>Choose a piece, then select a square to place it. Dots show where it can move on an empty board.</p>
+      <div id="piece-picker" class="piece-picker" role="group" aria-label="Choose a chess piece" hidden>
+        <button type="button" data-piece="knight" aria-pressed="true"><span aria-hidden="true">♞</span>Knight</button>
+        <button type="button" data-piece="bishop" aria-pressed="false"><span aria-hidden="true">♝</span>Bishop</button>
+        <button type="button" data-piece="rook" aria-pressed="false"><span aria-hidden="true">♜</span>Rook</button>
+        <button type="button" data-piece="queen" aria-pressed="false"><span aria-hidden="true">♛</span>Queen</button>
+        <button type="button" data-piece="king" aria-pressed="false"><span aria-hidden="true">♚</span>King</button>
+        <button type="button" data-piece="pawn" aria-pressed="false"><span aria-hidden="true">♟</span>Pawn</button>
+      </div>
+      <p id="piece-guide" class="hint">The knight moves in an L shape, two squares in one direction and one across.</p>
+      <div class="board-frame">
+        <div class="board-ranks" aria-hidden="true">
+          <span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span>
+        </div>
+        <div id="board" class="board">
+          <span class="sq light"></span><span class="sq dark"></span><span class="sq light"></span><span class="sq dark"></span><span class="sq light"></span><span class="sq dark"></span><span class="sq light"></span><span class="sq dark"></span>
           <span class="sq dark"></span><span class="sq light"></span><span class="sq dark"></span><span class="sq light"></span><span class="sq dark"></span><span class="sq light"></span><span class="sq dark"></span><span class="sq light"></span>
-          <span class="sq light"></span><span class="sq dark"></span><span class="sq light"></span><span class="sq dark"></span><span class="sq light"></span><span class="sq dark"></span><span class="sq light"></span><span class="sq dark"></span>
-          <span class="sq dark"></span><span class="sq light"></span><span class="sq dark"></span><span class="sq light is-move"></span><span class="sq dark"></span><span class="sq light is-move"></span><span class="sq dark"></span><span class="sq light"></span>
-          <span class="sq light"></span><span class="sq dark"></span><span class="sq light is-move"></span><span class="sq dark"></span><span class="sq light"></span><span class="sq dark"></span><span class="sq light is-move"></span><span class="sq dark"></span>
-          <span class="sq dark"></span><span class="sq light"></span><span class="sq dark"></span><span class="sq light"></span><span class="sq dark has-knight"><span class="knight" aria-hidden="true">&#9822;</span></span><span class="sq light"></span><span class="sq dark"></span><span class="sq light"></span>
-          <span class="sq light"></span><span class="sq dark"></span><span class="sq light is-move"></span><span class="sq dark"></span><span class="sq light"></span><span class="sq dark"></span><span class="sq light is-move"></span><span class="sq dark"></span>
-          <span class="sq dark"></span><span class="sq light"></span><span class="sq dark"></span><span class="sq light is-move"></span><span class="sq dark"></span><span class="sq light is-move"></span><span class="sq dark"></span><span class="sq light"></span>
-          <span class="sq light"></span><span class="sq dark"></span><span class="sq light"></span><span class="sq dark"></span><span class="sq light"></span><span class="sq dark"></span><span class="sq light"></span><span class="sq dark"></span>
+          <span class="sq light"></span><span class="sq dark"></span><span class="sq light"></span><span class="sq dark is-move"></span><span class="sq light"></span><span class="sq dark is-move"></span><span class="sq light"></span><span class="sq dark"></span>
+          <span class="sq dark"></span><span class="sq light"></span><span class="sq dark is-move"></span><span class="sq light"></span><span class="sq dark"></span><span class="sq light"></span><span class="sq dark is-move"></span><span class="sq light"></span>
+          <span class="sq light"></span><span class="sq dark"></span><span class="sq light"></span><span class="sq dark"></span><span class="sq light has-piece"><span class="board-piece" aria-hidden="true">&#9822;</span></span><span class="sq dark"></span><span class="sq light"></span><span class="sq dark"></span>
+          <span class="sq dark"></span><span class="sq light"></span><span class="sq dark is-move"></span><span class="sq light"></span><span class="sq dark"></span><span class="sq light"></span><span class="sq dark is-move"></span><span class="sq light"></span>
+          <span class="sq light"></span><span class="sq dark"></span><span class="sq light"></span><span class="sq dark is-move"></span><span class="sq light"></span><span class="sq dark is-move"></span><span class="sq light"></span><span class="sq dark"></span>
+          <span class="sq dark"></span><span class="sq light"></span><span class="sq dark"></span><span class="sq light"></span><span class="sq dark"></span><span class="sq light"></span><span class="sq dark"></span><span class="sq light"></span>
+        </div>
+        <div class="board-files" aria-hidden="true">
+          <span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span>
+        </div>
       </div>
       <p id="board-status" class="status" role="status" aria-live="polite">Knight on e4 can move to c3, c5, d2, d6, f2, f6, g3 and g5.</p>
-      <p class="hint" id="board-hint">With a keyboard, use the arrow keys to move around the board and Enter or Space to place the knight.</p>
+      <p class="hint" id="board-hint">With a keyboard, use the arrow keys to move around the board and Enter or Space to place the selected piece.</p>
+      <div class="practice">
+        <h3>Want more practice?</h3>
+        <p>Try a few puzzles for fun on <a href="https://www.chess.com/puzzles">Chess.com</a> or <a href="https://lichess.org/training">Lichess</a>.</p>
+      </div>
     </section>
   </main>
 

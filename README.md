@@ -1,18 +1,20 @@
 # Doctor's Gambit website
 
-One static page for the Doctor's Gambit chess community. Plain HTML, CSS and a small JavaScript file. No build step, no framework, no tracking, no external requests except the Instagram links.
+Three static pages for the Doctor's Gambit chess community. The site uses plain HTML, CSS and JavaScript with no build step.
 
 ## Files
-- `index.html`: all content.
+- `index.html`: home page and chess practice board.
+- `events.html`: scrollable list of gatherings.
+- `about.html`: club team.
 - `css/style.css`: the whole design. Colours, fonts and spacing are CSS variables at the top (`:root`).
-- `js/main.js`: the knight board. Without JavaScript the page shows a static board with a knight on e4 and the same caption.
+- `js/main.js`: the practice board and shortest-route game. Without JavaScript the page shows a static board with a knight on e4 and the same caption.
 - `assets/`: logo files, `checks.svg` (divider strip), `fonts/` (self-hosted, each with its OFL.txt).
 - `robots.txt`, `sitemap.xml`.
 
 ## How to edit
-- Text: edit `index.html`. Keep the one `h1`.
+- Text: edit the relevant HTML page. Keep one `h1` per page.
 - Colours: change the variables in `css/style.css`. The site is dark mode only (`color-scheme: dark`, no toggle).
-- Instagram link: appears in the hero button and the footer. Change both.
+- Instagram link: appears in the home hero and in each page footer.
 
 ## Assumed address
 The final domain is not known. `index.html` (og:url, og:image) and `sitemap.xml` and `robots.txt` use the assumed base `https://arvinzaker.github.io/doctors_gambit/`. Social cards need absolute URLs, so if the address changes, update those four places. All other links are relative so the site works under `/doctors_gambit/`.

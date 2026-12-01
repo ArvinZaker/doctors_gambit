@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://arvinzaker.github.io/doctors_gambit/sitemap.xml

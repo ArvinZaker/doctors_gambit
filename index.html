@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Doctor's Gambit | A chess community for UBC medical students</title>
+  <meta name="description" content="Doctor's Gambit is a student-run chess community for UBC medical students and people in the healthcare system. All skill levels welcome.">
+  <meta name="theme-color" content="#4A2A1B">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/dg-square-32.png">
+  <link rel="apple-touch-icon" href="assets/dg-square-180.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Doctor's Gambit">
+  <meta property="og:description" content="A student-run chess community for UBC medical students and people in the healthcare system.">
+  <meta property="og:url" content="https://arvinzaker.github.io/doctors_gambit/">
+  <meta property="og:image" content="https://arvinzaker.github.io/doctors_gambit/assets/dg-instagram-1080.png">
+  <meta property="og:image:alt" content="Doctor's Gambit logo: a chessboard with the letters D and G and a knight and bishop">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+
+  <header class="hero">
+    <img class="logo" src="assets/dg-square-512.png" width="512" height="512" alt="Doctor's Gambit logo: a chessboard with the letters D and G and a knight and bishop">
+    <h1 class="wordmark">Doctor's Gambit</h1>
+    <p class="tagline">A chess community for UBC medical students and people in the healthcare system.</p>
+    <p><a class="button" href="https://www.instagram.com/doctors.gambit/" rel="noopener">Follow @doctors.gambit on Instagram</a></p>
+  </header>
+
+  <div class="checks" aria-hidden="true"></div>
+
+  <main id="main">
+    <section aria-labelledby="what">
+      <p class="label">About</p>
+      <h2 id="what">What we are</h2>
+      <p>Doctor's Gambit is a student-run chess club, led by a medical student. We give students a way to meet each other, and people in the healthcare system, over a shared interest and some wholesome fun. It is low-key and friendly.</p>
+    </section>
+
+    <hr class="rule">
+
+    <section aria-labelledby="do">
+      <p class="label">Activities</p>
+      <h2 id="do">What we do</h2>
+      <ul class="cards">
+        <li><h3>Monthly chess nights</h3><p>A relaxed evening of games and conversation.</p></li>
+        <li><h3>A friendly tournament</h3><p>Competitive if you like, casual if you do not.</p></li>
+        <li><h3>An online option</h3><p>For students at distributed sites.</p></li>
+      </ul>
+    </section>
+
+    <hr class="rule">
+
+    <section aria-labelledby="who">
+      <p class="label">Join in</p>
+      <h2 id="who">Who it is for</h2>
+      <p>UBC medical students, and anyone in the healthcare system. Every skill level is welcome. If you are a beginner, you are exactly who we hoped would come. If you have not touched a board in years, that is fine too.</p>
+    </section>
+
+    <hr class="rule">
+
+    <section aria-labelledby="why">
+      <p class="label">The name</p>
+      <h2 id="why">Why a gambit?</h2>
+      <p>A gambit is a chess opening in which a player offers a pawn to gain a better position. The name plays on doctors offering something up, a little time and attention, in order to connect.</p>
+    </section>
+
+    <section class="board-section" aria-labelledby="play">
+      <p class="label">Try it</p>
+      <h2 id="play">Where can a knight go?</h2>
+      <p>Choose any square to place a knight there. The squares it can jump to are marked with a dot.</p>
+      <div id="board" class="board">
+          <span class="sq dark"></span><span class="sq light"></span><span class="sq dark"></span><span class="sq light"></span><span class="sq dark"></span><span class="sq light"></span><span class="sq dark"></span><span class="sq light"></span>
+          <span class="sq light"></span><span class="sq dark"></span><span class="sq light"></span><span class="sq dark"></span><span class="sq light"></span><span class="sq dark"></span><span class="sq light"></span><span class="sq dark"></span>
+          <span class="sq dark"></span><span class="sq light"></span><span class="sq dark"></span><span class="sq light is-move"></span><span class="sq dark"></span><span class="sq light is-move"></span><span class="sq dark"></span><span class="sq light"></span>
+          <span class="sq light"></span><span class="sq dark"></span><span class="sq light is-move"></span><span class="sq dark"></span><span class="sq light"></span><span class="sq dark"></span><span class="sq light is-move"></span><span class="sq dark"></span>
+          <span class="sq dark"></span><span class="sq light"></span><span class="sq dark"></span><span class="sq light"></span><span class="sq dark has-knight"><span class="knight" aria-hidden="true">&#9822;</span></span><span class="sq light"></span><span class="sq dark"></span><span class="sq light"></span>
+          <span class="sq light"></span><span class="sq dark"></span><span class="sq light is-move"></span><span class="sq dark"></span><span class="sq light"></span><span class="sq dark"></span><span class="sq light is-move"></span><span class="sq dark"></span>
+          <span class="sq dark"></span><span class="sq light"></span><span class="sq dark"></span><span class="sq light is-move"></span><span class="sq dark"></span><span class="sq light is-move"></span><span class="sq dark"></span><span class="sq light"></span>
+          <span class="sq light"></span><span class="sq dark"></span><span class="sq light"></span><span class="sq dark"></span><span class="sq light"></span><span class="sq dark"></span><span class="sq light"></span><span class="sq dark"></span>
+      </div>
+      <p id="board-status" class="status" role="status" aria-live="polite">Knight on e4 can move to c3, c5, d2, d6, f2, f6, g3 and g5.</p>
+      <p class="hint" id="board-hint">With a keyboard, use the arrow keys to move around the board and Enter or Space to place the knight.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="checks" aria-hidden="true"></div>
+    <p class="footer-line">A student-run club for UBC medical students</p>
+    <p><a href="https://www.instagram.com/doctors.gambit/" rel="noopener">Instagram: @doctors.gambit</a></p>
+    <p class="credits">Fonts: UnifrakturCook, IM FELL English, EB Garamond and Noto Sans Symbols 2, used under the SIL Open Font License. Licence files are in assets/fonts.</p>
+  </footer>
+
+  <script src="js/main.js" defer></script>
+</body>
+</html>

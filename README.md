@@ -1,0 +1,42 @@
+# Doctor's Gambit website
+
+One static page for the Doctor's Gambit chess community. Plain HTML, CSS and a small JavaScript file. No build step, no framework, no tracking, no external requests except the Instagram links.
+
+## Files
+- `index.html`: all content.
+- `css/style.css`: the whole design. Colours, fonts and spacing are CSS variables at the top (`:root`).
+- `js/main.js`: the knight board. Without JavaScript the page shows a static board with a knight on e4 and the same caption.
+- `assets/`: logo files, `checks.svg` (divider strip), `fonts/` (self-hosted, each with its OFL.txt).
+- `robots.txt`, `sitemap.xml`.
+
+## How to edit
+- Text: edit `index.html`. Keep the one `h1`.
+- Colours: change the variables in `css/style.css`. The site is dark mode only (`color-scheme: dark`, no toggle).
+- Instagram link: appears in the hero button and the footer. Change both.
+
+## Assumed address
+The final domain is not known. `index.html` (og:url, og:image) and `sitemap.xml` and `robots.txt` use the assumed base `https://arvinzaker.github.io/doctors_gambit/`. Social cards need absolute URLs, so if the address changes, update those four places. All other links are relative so the site works under `/doctors_gambit/`.
+
+## Publish with GitHub Pages
+1. Push this repo to GitHub (branch `main`).
+2. Repository Settings > Pages.
+3. Source: Deploy from a branch. Branch: `main`, folder: `/ (root)`. Save.
+4. The site appears at the address above after a minute or two.
+
+## Contrast (WCAG 2.x, computed from the hex values)
+| Use | Foreground | Background | Ratio | Needs |
+|---|---|---|---|---|
+| Body text | #F4E9D0 | #4A2A1B | 10.63 | 4.5 |
+| Body text in cards and footer | #F4E9D0 | #3A2014 | 12.47 | 4.5 |
+| Headings, labels, links | #E6C27A | #4A2A1B | 7.55 | 4.5 |
+| Card headings, footer line | #E6C27A | #3A2014 | 8.85 | 4.5 |
+| Button text | #2B1A12 | #E6C27A | 9.82 | 4.5 |
+| Button hover | #2B1A12 | #F4E9D0 | 13.83 | 4.5 |
+| Knight on light square | #5C1014 | #E8D3A8 | 9.30 | 3 |
+| Knight and move dots on dark square | #E6C27A | #6B4429 | 4.98 | 3 |
+| Focus outline | #E6C27A | #4A2A1B | 7.55 | 3 |
+
+Copper (#9A4F17, 2.14:1 on leather) is used only for rules and borders, never for text or the only cue for meaning. Antique gold is not used. Reachable squares are marked with a dot shape, not by colour alone.
+
+## Not checked visually
+No screenshots or browser were used. Checked statically: HTML tags balance, one h1, all relative paths exist, JavaScript parses (`node --check`), contrast computed from hex values, no dashes or gradients in the code. Not verified: how it looks at any width, font rendering and fallback, the board at 360px, focus ring appearance, screen reader output, the Noto knight glyph rendering on devices.

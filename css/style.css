@@ -1,0 +1,82 @@
+/* Doctor's Gambit. Dark mode only. Fonts are self-hosted (SIL OFL). */
+@font-face{font-family:"UnifrakturCook";src:url("../assets/fonts/unifrakturcook/UnifrakturCook-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
+@font-face{font-family:"IM FELL English";src:url("../assets/fonts/imfellenglish/IMFeENrm28P.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"EB Garamond";src:url("../assets/fonts/ebgaramond/EBGaramond%5Bwght%5D.ttf") format("truetype");font-weight:400 800;font-display:swap}
+@font-face{font-family:"Noto Sans Symbols 2";src:url("../assets/fonts/notosanssymbols2/NotoSansSymbols2-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+
+:root{
+  color-scheme:dark;
+  --leather:#4A2A1B; --leather-deep:#3A2014; --walnut:#6B4429; --parchment:#E8D3A8;
+  --pale-gold:#E6C27A; --antique-gold:#B8892F; --copper:#9A4F17; --oxblood:#5C1014;
+  --ink:#2B1A12; --text:#F4E9D0;
+  --font-wordmark:"UnifrakturCook","Old English Text MT",Georgia,serif;
+  --font-heading:"IM FELL English","EB Garamond",Georgia,"Times New Roman",serif;
+  --font-body:"EB Garamond",Georgia,"Times New Roman",serif;
+  --font-symbol:"Noto Sans Symbols 2","Segoe UI Symbol",serif;
+  --s1:8px; --s2:16px; --s3:24px; --s4:48px; --s5:72px;
+  --measure:40rem;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--leather)}
+body{margin:0;background:var(--leather);color:var(--text);font-family:var(--font-body);font-size:1.125rem;line-height:1.6;text-align:center}
+img{max-width:100%;height:auto}
+a{color:var(--pale-gold);text-underline-offset:3px}
+a:hover{color:var(--text)}
+:focus-visible{outline:3px solid var(--pale-gold);outline-offset:3px}
+
+.skip{position:absolute;left:var(--s2);top:-100px;background:var(--pale-gold);color:var(--ink);padding:var(--s1) var(--s2);z-index:10}
+.skip:focus{top:var(--s2)}
+
+h1,h2,h3{font-weight:400;margin:0}
+h2{font-family:var(--font-heading);color:var(--pale-gold);font-size:clamp(1.9rem,5vw,2.5rem);line-height:1.2;margin-bottom:var(--s2)}
+h3{font-family:var(--font-heading);color:var(--pale-gold);font-size:1.4rem;margin-bottom:var(--s1)}
+p{margin:0 0 var(--s2)}
+.label{font-family:var(--font-heading);font-variant:small-caps;letter-spacing:.12em;color:var(--pale-gold);margin-bottom:var(--s1);font-size:1.05rem}
+
+.hero{padding:var(--s4) var(--s3) var(--s3);max-width:var(--measure);margin:0 auto}
+.logo{width:min(240px,60vw);height:auto;margin:0 auto var(--s3);display:block;border:3px double var(--copper);padding:6px;background:var(--leather-deep)}
+.wordmark{font-family:var(--font-wordmark);font-weight:700;color:var(--pale-gold);font-size:clamp(2.6rem,10vw,4.5rem);line-height:1.1;margin-bottom:var(--s2)}
+.tagline{font-size:1.3rem;max-width:30rem;margin:0 auto var(--s3)}
+.button{display:inline-block;background:var(--pale-gold);color:var(--ink);font-family:var(--font-heading);font-size:1.15rem;padding:12px 24px;border:2px solid var(--pale-gold);border-radius:4px;text-decoration:none;transition:background-color .2s}
+.button:hover{background:var(--text);color:var(--ink);border-color:var(--text)}
+
+/* chessboard strip divider, CSS only */
+.checks{height:24px;background-image:url("../assets/checks.svg");background-size:48px 24px;background-repeat:repeat-x;border-top:2px solid var(--copper);border-bottom:2px solid var(--copper);margin:var(--s3) 0}
+footer .checks{margin-top:0}
+
+main{padding:0 var(--s3)}
+section{max-width:var(--measure);margin:0 auto;padding:var(--s4) 0}
+.rule{max-width:var(--measure);margin:0 auto;border:0;border-top:1px solid var(--copper)}
+.cards{list-style:none;margin:var(--s3) 0 0;padding:0;display:grid;gap:var(--s2);grid-template-columns:1fr}
+.cards li{background:var(--leather-deep);border:3px double var(--copper);padding:var(--s3)}
+.cards p{margin:0}
+@media (min-width:760px){
+  section:has(.cards){max-width:60rem}
+  .cards{grid-template-columns:repeat(3,1fr)}
+}
+
+/* board */
+.board-section{padding-bottom:var(--s5)}
+.board{--size:min(100%,26rem);width:var(--size);aspect-ratio:1;margin:var(--s3) auto var(--s2);display:grid;grid-template-columns:repeat(8,1fr);border:6px solid var(--leather-deep);outline:2px solid var(--copper);background:var(--leather-deep)}
+.board [role="row"]{display:contents}
+.sq{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:1;padding:0;border:0;margin:0;font:inherit;cursor:default}
+.light{background:var(--parchment);color:var(--oxblood)}
+.dark{background:var(--walnut);color:var(--pale-gold)}
+button.sq{cursor:pointer}
+.knight{font-family:var(--font-symbol);font-size:clamp(1.5rem,7vw,2.6rem);line-height:1}
+.is-move::after{content:"";width:34%;height:34%;border-radius:50%;background:currentColor}
+.has-knight{box-shadow:inset 0 0 0 3px currentColor}
+.board button.sq:focus-visible{outline:3px solid var(--ink);outline-offset:-3px;box-shadow:inset 0 0 0 6px var(--text)}
+.board button.sq:hover:not(.has-knight){box-shadow:inset 0 0 0 2px currentColor}
+.knight{animation:land .25s ease-out}
+@keyframes land{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.status{min-height:3.2em;max-width:30rem;margin:0 auto var(--s1)}
+.hint{font-size:1rem;max-width:30rem;margin:0 auto}
+
+footer{padding:0 var(--s3) var(--s4);background:var(--leather-deep)}
+.footer-line{font-family:var(--font-heading);font-size:1.25rem;color:var(--pale-gold)}
+.credits{font-size:1rem;max-width:34rem;margin:var(--s3) auto 0}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}

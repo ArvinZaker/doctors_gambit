@@ -6,6 +6,7 @@
   var guide = document.getElementById('piece-guide');
   var puzzleControls = document.getElementById('puzzle-controls');
   var puzzleStart = document.getElementById('puzzle-start');
+  var puzzleRetry = document.getElementById('puzzle-retry');
   var puzzleExit = document.getElementById('puzzle-exit');
   var puzzleGoal = document.getElementById('puzzle-goal');
   if (!board || !status || !picker || !guide) return;
@@ -100,7 +101,7 @@
     }
 
     var target = randomItem(choices);
-    game = { target: target[0], best: target[1], moves: 0, blockers: blockers, solved: false };
+    game = { start: start, target: target[0], best: target[1], moves: 0, blockers: blockers, solved: false };
     position = start;
     focus = position;
     puzzleGoal.textContent = 'Get the ' + selection + ' to ' +
@@ -136,6 +137,7 @@
         b.tabIndex = (r === focus.r && c === focus.c) ? 0 : -1;
       }
     }
+    puzzleRetry.hidden = !game?.solved;
     if (game?.solved) {
       status.textContent = game.moves === game.best
         ? 'Solved in ' + game.moves + ' moves. That’s the shortest route!'
@@ -241,6 +243,14 @@
   }
 
   puzzleStart.addEventListener('click', startGame);
+  puzzleRetry.addEventListener('click', function () {
+    game.moves = 0;
+    game.solved = false;
+    position = game.start;
+    focus = position;
+    render();
+    cells[focus.r][focus.c].focus();
+  });
   puzzleExit.addEventListener('click', function () {
     resetPractice();
     puzzleStart.focus();

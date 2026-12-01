@@ -136,6 +136,8 @@ button.sq{cursor:pointer}
 .puzzle-controls{margin:var(--s2) auto 0}
 .puzzle-controls button{cursor:pointer}
 .puzzle-exit{padding:8px 12px;border:0;background:transparent;color:var(--pale-gold);font:inherit;text-decoration:underline;text-underline-offset:3px}
+#puzzle-retry[hidden]{display:none}
+#puzzle-retry{margin:0 auto var(--s2);cursor:pointer}
 #puzzle-goal{margin:var(--s2) auto 0;max-width:30rem}
 .sq.is-goal::before{
   content:"";

@@ -9,11 +9,13 @@ const scrollMessages = [
   'Really interested, huh?',
   'Oh, it’s definitely down there. Wink wink.',
   'The knight took a shortcut. You chose the scroll.',
-  'At this depth, the coffee’s probably cold.',
+  'A rook would’ve reached the bottom in one move.',
   'The pawn promoted three pulls ago.',
-  'Almost there. Probably.',
-  'You’ve reached the medieval loading screen.',
-  'The scribe is on a cookie break.'
+  'The bishop tried scrolling diagonally.',
+  'The king insists on going one line at a time.',
+  'The knight jumped over the last three dots.',
+  'You’re in scroll zugzwang. Every move makes it longer.',
+  'This opening is called the Endless Gambit.'
 ];
 
 function nextMessageInterval() {

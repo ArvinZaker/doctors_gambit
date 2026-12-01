@@ -16,7 +16,7 @@
   <meta property="og:image" content="https://arvinzaker.github.io/doctors_gambit/assets/dg-instagram-1080.png">
   <meta property="og:image:alt" content="Doctor's Gambit logo: a chessboard with the letters D and G and a knight and bishop">
   <meta name="twitter:card" content="summary">
-  <link rel="stylesheet" href="css/style.css?v=4">
+  <link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
   <a class="skip" href="#main">Skip to main content</a>
@@ -68,8 +68,9 @@
     <section class="board-section" aria-labelledby="play">
       <p class="label">Try it</p>
       <h2 id="play">Where can a knight go?</h2>
-      <p>Choose a piece, then click a dotted square to move it. To start over, select the piece again.</p>
-      <div id="piece-picker" class="piece-picker" role="group" aria-label="Choose a chess piece" hidden>
+      <p id="piece-guide" class="hint">The knight moves in an L shape, two squares in one direction and one across.</p>
+      <p id="piece-picker-label" class="picker-label" hidden>Try another piece</p>
+      <div id="piece-picker" class="piece-picker" role="group" aria-labelledby="piece-picker-label" hidden>
         <button type="button" data-piece="knight" aria-pressed="true"><svg aria-hidden="true"><use href="#piece-knight"/></svg>Knight</button>
         <button type="button" data-piece="bishop" aria-pressed="false"><svg aria-hidden="true"><use href="#piece-bishop"/></svg>Bishop</button>
         <button type="button" data-piece="rook" aria-pressed="false"><svg aria-hidden="true"><use href="#piece-rook"/></svg>Rook</button>
@@ -77,7 +78,11 @@
         <button type="button" data-piece="king" aria-pressed="false"><svg aria-hidden="true"><use href="#piece-king"/></svg>King</button>
         <button type="button" data-piece="pawn" aria-pressed="false"><svg aria-hidden="true"><use href="#piece-pawn"/></svg>Pawn</button>
       </div>
-      <p id="piece-guide" class="hint">The knight moves in an L shape, two squares in one direction and one across.</p>
+      <div class="puzzle-controls" id="puzzle-controls" hidden>
+        <button class="button" type="button" id="puzzle-start">Play a game!</button>
+        <button class="puzzle-exit" type="button" id="puzzle-exit" hidden>Back to practice</button>
+        <p id="puzzle-goal" hidden></p>
+      </div>
       <div class="board-frame">
         <div class="board-ranks" aria-hidden="true">
           <span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span>
@@ -96,8 +101,8 @@
           <span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>H</span>
         </div>
       </div>
-      <p id="board-status" class="status" role="status" aria-live="polite">Knight on e4 can move to c3, c5, d2, d6, f2, f6, g3 and g5.</p>
-      <p class="hint" id="board-hint">With a keyboard, use the arrow keys to browse squares. Press Enter or Space on a dotted square to move the piece.</p>
+      <p id="board-status" class="status" role="status" aria-live="polite"></p>
+      <p class="hint" id="board-hint">Select a dotted square to move. Use arrow keys to browse and Enter or Space to move.</p>
       <div class="practice">
         <h3>Want more practice?</h3>
         <p>Try a few puzzles for fun on <a href="https://www.chess.com/puzzles">Chess.com</a> or <a href="https://lichess.org/training">Lichess</a>.</p>
@@ -112,7 +117,7 @@
     <p class="credits">Fonts: UnifrakturCook, IM FELL English, EB Garamond and Noto Sans Symbols 2, used under the SIL Open Font License. Licence files are in assets/fonts.</p>
   </footer>
 
-  <script src="js/main.js?v=4" defer></script>
+  <script src="js/main.js?v=5" defer></script>
   <!-- Piece outlines from the bundled Noto Sans Symbols 2 font (SIL OFL). -->
   <svg class="piece-artwork" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="piece-knight" viewBox="10.000 21.650 80 80">

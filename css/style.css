@@ -128,9 +128,25 @@ button.sq{cursor:pointer}
 .has-piece{box-shadow:inset 0 0 0 3px currentColor}
 .board button.sq:focus-visible{outline:3px solid var(--ink);outline-offset:-3px;box-shadow:inset 0 0 0 6px var(--text)}
 .board button.sq:hover:not(.has-piece){box-shadow:inset 0 0 0 2px currentColor}
-.status{min-height:3.2em;max-width:30rem;margin:0 auto var(--s1)}
+.status{max-width:30rem;margin:0 auto var(--s1)}
+.status:empty{margin:0}
+.picker-label{margin:var(--s2) 0 0;color:var(--pale-gold);font-size:1rem}
 .hint{font-size:1rem;max-width:30rem;margin:0 auto}
 
+.puzzle-controls{margin:var(--s2) auto 0}
+.puzzle-controls button{cursor:pointer}
+.puzzle-exit{padding:8px 12px;border:0;background:transparent;color:var(--pale-gold);font:inherit;text-decoration:underline;text-underline-offset:3px}
+#puzzle-goal{margin:var(--s2) auto 0;max-width:30rem}
+.sq.is-goal::before{
+  content:"";
+  position:absolute;
+  inset:4px;
+  border:2px solid currentColor;
+  border-radius:3px;
+  pointer-events:none;
+}
+.sq.is-goal.is-solved::before{border-style:double;border-width:4px}
+.board-piece.is-blocker svg{fill:var(--oxblood);stroke:var(--text)}
 .practice{margin:var(--s4) auto 0;padding-top:var(--s3);border-top:1px solid var(--copper)}
 .practice p{margin:0}
 

@@ -4,6 +4,10 @@
   var status = document.getElementById('board-status');
   var picker = document.getElementById('piece-picker');
   var guide = document.getElementById('piece-guide');
+  var puzzleControls = document.getElementById('puzzle-controls');
+  var puzzleStart = document.getElementById('puzzle-start');
+  var puzzleExit = document.getElementById('puzzle-exit');
+  var puzzleGoal = document.getElementById('puzzle-goal');
   if (!board || !status || !picker || !guide) return;
 
   var pieces = {
@@ -17,57 +21,130 @@
   var selection = 'knight';
 
   var FILES = 'abcdefgh';
+  var squares = Array.from({ length: 64 }, function (_, i) {
+    return { r: Math.floor(i / 8), c: i % 8 };
+  });
+  var game = null;
   var cells = []; // cells[rank index 0..7 top to bottom][file 0..7]
   var focus = { r: 4, c: 4 };   // e4
   var position = { r: 4, c: 4 };
 
   function name(r, c) { return FILES[c] + (8 - r); }
 
-  function canMove(r, c) {
-    var dr = r - position.r;
-    var dc = c - position.c;
+  function index(r, c) { return r * 8 + c; }
+
+  function canMove(from, r, c, blockers) {
+    var dr = r - from.r;
+    var dc = c - from.c;
     var rankGap = Math.abs(dr);
     var fileGap = Math.abs(dc);
-    if (rankGap === 0 && fileGap === 0) return false;
+    if ((rankGap === 0 && fileGap === 0) || blockers?.has(index(r, c))) return false;
 
+    var diagonal = rankGap === fileGap;
+    var straight = rankGap === 0 || fileGap === 0;
     switch (selection) {
       case 'knight': return rankGap * fileGap === 2;
-      case 'bishop': return rankGap === fileGap;
-      case 'rook': return rankGap === 0 || fileGap === 0;
-      case 'queen': return rankGap === fileGap || rankGap === 0 || fileGap === 0;
       case 'king': return Math.max(rankGap, fileGap) === 1;
-      case 'pawn': return dc === 0 && (dr === -1 || (position.r === 6 && dr === -2));
+      case 'bishop': if (!diagonal) return false; break;
+      case 'rook': if (!straight) return false; break;
+      case 'queen': if (!straight && !diagonal) return false; break;
+      case 'pawn': if (dc !== 0 || (dr !== -1 && !(from.r === 6 && dr === -2))) return false; break;
     }
+    for (var i = 1; i < Math.max(rankGap, fileGap); i++) {
+      if (blockers?.has(index(from.r + i * Math.sign(dr), from.c + i * Math.sign(dc)))) return false;
+    }
+    return true;
   }
 
-  function list(names) {
-    if (names.length === 1) return names[0];
-    return names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
+  function distancesFrom(start, blockers) {
+    var distances = new Map([[index(start.r, start.c), 0]]);
+    var queue = [start];
+    for (var i = 0; i < queue.length; i++) {
+      var from = queue[i];
+      var distance = distances.get(index(from.r, from.c));
+      squares.forEach(function (to, key) {
+        if (distances.has(key) || !canMove(from, to.r, to.c, blockers)) return;
+        distances.set(key, distance + 1);
+        queue.push(to);
+      });
+    }
+    return distances;
+  }
+
+  function randomItem(items) {
+    return items[Math.floor(Math.random() * items.length)];
+  }
+
+  function startGame() {
+    var start = selection === 'pawn' ? { r: 6, c: randomItem(squares).c } : randomItem(squares);
+    var startIndex = index(start.r, start.c);
+    var obstacles = squares.filter(function (square, key) {
+      return key !== startIndex && (selection !== 'pawn' || square.c !== start.c);
+    });
+    var blockers = new Map();
+    var types = ['pawn', 'bishop', 'rook'];
+    types.forEach(function (type) {
+      var offset = Math.floor(Math.random() * obstacles.length);
+      var square = obstacles.splice(offset, 1)[0];
+      blockers.set(index(square.r, square.c), type);
+    });
+
+    function targets(distances) {
+      return Array.from(distances).filter(function (entry) { return entry[1] >= 2 && entry[1] <= 4; });
+    }
+
+    var choices = targets(distancesFrom(start, blockers));
+    if (choices.length === 0) {
+      blockers.clear();
+      choices = targets(distancesFrom(start, blockers));
+    }
+
+    var target = randomItem(choices);
+    game = { target: target[0], best: target[1], moves: 0, blockers: blockers, solved: false };
+    position = start;
+    focus = position;
+    puzzleGoal.textContent = 'Get the ' + selection + ' to ' +
+      name(squares[game.target].r, squares[game.target].c).toUpperCase() +
+      ' in as few moves as possible. The outlined square is the target.' +
+      (blockers.size ? ' The other pieces stay put and cannot be captured.' : '');
+    puzzleGoal.hidden = false;
+    puzzleExit.hidden = false;
+    puzzleStart.textContent = 'New puzzle';
+    render();
   }
 
   function render(previous) {
-    var piece = pieces[selection];
-    var destinations = [];
     for (var r = 0; r < 8; r++) {
       for (var c = 0; c < 8; c++) {
         var b = cells[r][c];
         var has = r === position.r && c === position.c;
-        var move = canMove(r, c);
+        var key = index(r, c);
+        var blocker = game?.blockers.get(key);
+        var goal = game?.target === key;
+        var move = !game?.solved && canMove(position, r, c, game?.blockers);
         var square = name(r, c);
-        if (move) destinations.push(square);
         b.className = 'sq ' + ((r + c) % 2 === 0 ? 'light' : 'dark') +
-          (has ? ' has-piece' : '') + (move ? ' is-move' : '');
-        b.innerHTML = has
-          ? '<span class="board-piece" aria-hidden="true"><svg><use href="#piece-' + selection + '"/></svg></span>'
+          (has ? ' has-piece' : '') + (move ? ' is-move' : '') +
+          (goal ? ' is-goal' : '') + (goal && game.solved ? ' is-solved' : '');
+        var icon = has ? selection : blocker;
+        b.innerHTML = icon
+          ? '<span class="board-piece' + (blocker ? ' is-blocker' : '') +
+            '" aria-hidden="true"><svg><use href="#piece-' + icon + '"/></svg></span>'
           : '';
-        b.setAttribute('aria-label', square + (has ? ', ' + selection : move ? ', ' + selection + ' can move here' : ''));
+        b.setAttribute('aria-label', square + (goal ? ', target' : '') +
+          (has ? ', ' + selection : blocker ? ', blocking ' + blocker : move ? ', legal move' : ''));
         b.tabIndex = (r === focus.r && c === focus.c) ? 0 : -1;
       }
     }
-    var origin = piece.name + ' on ' + name(position.r, position.c);
-    status.textContent = destinations.length
-      ? origin + ' can move to ' + list(destinations.sort()) + '.'
-      : origin + ' has no moves.';
+    if (game?.solved) {
+      status.textContent = game.moves === game.best
+        ? 'Solved in ' + game.moves + ' moves. That’s the shortest route!'
+        : 'Solved in ' + game.moves + ' moves. The shortest route takes ' + game.best + '.';
+    } else if (game) {
+      status.textContent = game.moves + ' ' + (game.moves === 1 ? 'move' : 'moves') + ' so far.';
+    } else {
+      status.textContent = '';
+    }
 
     if (previous && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       var current = cells[position.r][position.c];
@@ -114,7 +191,11 @@
     var b = e.target.closest('button');
     if (!b) return;
     var r = +b.dataset.r, c = +b.dataset.c;
-    if (!canMove(r, c)) return;
+    if (game?.solved || !canMove(position, r, c, game?.blockers)) return;
+    if (game) {
+      game.moves++;
+      game.solved = index(r, c) === game.target;
+    }
     var previous = position;
     position = { r: r, c: c };
     focus = position;
@@ -145,12 +226,29 @@
     button.setAttribute('aria-pressed', 'true');
     guide.textContent = pieces[selection].guide;
     document.getElementById('play').textContent = 'Where can a ' + selection + ' go?';
+    if (game) startGame();
+    else resetPractice();
+  });
+
+  function resetPractice() {
+    game = null;
+    puzzleGoal.hidden = true;
+    puzzleExit.hidden = true;
+    puzzleStart.textContent = 'Play a game!';
     position = { r: selection === 'pawn' ? 6 : 4, c: 4 };
     focus = position;
-    render(position);
+    render();
+  }
+
+  puzzleStart.addEventListener('click', startGame);
+  puzzleExit.addEventListener('click', function () {
+    resetPractice();
+    puzzleStart.focus();
   });
 
   build();
+  puzzleControls.hidden = false;
   picker.hidden = false;
+  document.getElementById('piece-picker-label').hidden = false;
   render();
 })();

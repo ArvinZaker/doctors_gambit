@@ -88,7 +88,7 @@ section{max-width:var(--measure);margin:0 auto;padding:var(--s4) 0}
 .board-ranks,.board-files{
   display:grid;
   color:var(--pale-gold);
-  font:600 .9rem/1 var(--font-body);
+  font:700 1.1rem/1 var(--font-body);
   font-variant-numeric:tabular-nums;
 }
 .board-ranks{
@@ -108,7 +108,16 @@ section{max-width:var(--measure);margin:0 auto;padding:var(--s4) 0}
 .dark{background:var(--walnut);color:var(--pale-gold)}
 button.sq{cursor:pointer}
 .board-piece{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
-.board-piece svg{display:block;width:85%;height:85%;fill:currentColor}
+.board-piece svg{
+  display:block;
+  width:85%;
+  height:85%;
+  fill:var(--pale-gold);
+  stroke:var(--ink);
+  stroke-width:4;
+  stroke-linejoin:round;
+  paint-order:stroke fill;
+}
 .sq.is-animating{z-index:1}
 .is-animating .board-piece{animation:place-piece .22s cubic-bezier(.2,.7,.25,1) both}
 @keyframes place-piece{

@@ -113,8 +113,10 @@
   board.addEventListener('click', function (e) {
     var b = e.target.closest('button');
     if (!b) return;
+    var r = +b.dataset.r, c = +b.dataset.c;
+    if (!canMove(r, c)) return;
     var previous = position;
-    position = { r: +b.dataset.r, c: +b.dataset.c };
+    position = { r: r, c: c };
     focus = position;
     render(previous);
     cells[focus.r][focus.c].focus();
@@ -143,6 +145,8 @@
     button.setAttribute('aria-pressed', 'true');
     guide.textContent = pieces[selection].guide;
     document.getElementById('play').textContent = 'Where can a ' + selection + ' go?';
+    position = { r: selection === 'pawn' ? 6 : 4, c: 4 };
+    focus = position;
     render(position);
   });
 

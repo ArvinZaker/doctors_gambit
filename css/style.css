@@ -225,7 +225,7 @@ footer{padding:0 var(--s3) var(--s4);background:var(--leather-deep)}
   position:absolute;
   inset:0;
   z-index:-1;
-  background:var(--parchment) url("../assets/stained-parchment.webp") center / 100% 100% no-repeat;
+  background:var(--parchment) url("../assets/stained-parchment.webp") top center / 100% var(--parchment-tile-height,100%) repeat-y;
   box-shadow:
     inset 12px 0 18px -12px var(--scroll-shadow),
     inset -12px 0 18px -12px var(--scroll-shadow),
@@ -242,11 +242,6 @@ footer{padding:0 var(--s3) var(--s4);background:var(--leather-deep)}
     5px 60%,0 54%,4px 49%,6px 45%,1px 40%,4px 35%,0 28%,5px 24%,
     3px 18%,6px 15%,0 9%,4px 5%
   );
-}
-.scroll-sheet:has(.scroll-extra)::before{
-  background-position:top center;
-  background-size:100% auto;
-  background-repeat:repeat-y;
 }
 .event-scroll{list-style:none;margin:0;padding:0}
 .event-scroll>li+li{border-top:3px double var(--scroll-edge)}
@@ -279,8 +274,13 @@ footer{padding:0 var(--s3) var(--s4);background:var(--leather-deep)}
   display:grid;
   place-items:center;
   font:1.5rem/1 var(--font-body);
-  min-height:10.5rem;
-  min-height:7lh;
+  height:10.5rem;
+  height:7lh;
+  overflow:hidden;
+  animation:scroll-unfurl .5s ease-out both;
+}
+@keyframes scroll-unfurl{
+  from{height:0;opacity:0}
 }
 .scroll-more:not([hidden]){
   display:inline-grid;

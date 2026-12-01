@@ -278,8 +278,9 @@ footer{padding:0 var(--s3) var(--s4);background:var(--leather-deep)}
 .scroll-extra{
   display:grid;
   place-items:center;
-  min-height:7rem;
   font:1.5rem/1 var(--font-body);
+  min-height:10.5rem;
+  min-height:7lh;
 }
 .scroll-more:not([hidden]){
   display:inline-grid;
@@ -301,4 +302,16 @@ footer{padding:0 var(--s3) var(--s4);background:var(--leather-deep)}
 .about-section p:last-child{margin-bottom:0}
 .about-links{margin:0;padding-left:1.2em}
 .about-links li+li{margin-top:var(--s1)}
-.team-list{display:block;max-width:24rem;margin:var(--s2) 0 0}
+.team-list{
+  display:grid;
+  gap:var(--s1) var(--s3);
+  margin:var(--s2) 0 0;
+  padding:0;
+  list-style:none;
+}
+.team-list li{padding:var(--s1) 0;border-top:1px solid var(--copper)}
+.team-list .team-lead{grid-column:1/-1}
+.team-lead h3{margin:0}
+@media (min-width:34rem){
+  .team-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

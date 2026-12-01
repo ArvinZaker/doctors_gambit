@@ -279,6 +279,11 @@ footer{padding:0 var(--s3) var(--s4);background:var(--leather-deep)}
   overflow:hidden;
   animation:scroll-unfurl .5s ease-out both;
 }
+.scroll-extra-message{
+  font-family:var(--font-manuscript);
+  text-align:center;
+  text-wrap:balance;
+}
 @keyframes scroll-unfurl{
   from{height:0;opacity:0}
 }

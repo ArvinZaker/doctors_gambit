@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Timer | Doctor's Gambit</title>
+  <meta name="description" content="A touch friendly chess clock for over the board games.">
+  <meta name="theme-color" content="#4A2A1B">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/dg-square-32.png">
+  <link rel="apple-touch-icon" href="assets/dg-square-180.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Timer | Doctor's Gambit">
+  <meta property="og:description" content="A touch friendly chess clock for over the board games.">
+  <meta property="og:url" content="https://arvinzaker.github.io/doctors_gambit/timer.html">
+  <meta property="og:image" content="https://arvinzaker.github.io/doctors_gambit/assets/dg-instagram-1080.png">
+  <link rel="stylesheet" href="css/style.css?v=17">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+
+  <nav class="site-nav" aria-label="Main navigation">
+    <a href="index.html">Home</a>
+    <a href="events.html">Events</a>
+    <a href="timer.html" aria-current="page">Timer</a>
+    <a href="about.html">About</a>
+  </nav>
+
+  <main id="main" class="subpage">
+    <header class="subpage-header">
+      <img class="subpage-logo" src="assets/dg-square.svg" width="112" height="112" alt="Doctor's Gambit">
+      <h1>Timer</h1>
+    </header>
+    <noscript><p>The clock needs JavaScript.</p></noscript>
+    <div id="setup" class="clock-setup" hidden>
+      <h2 id="preset-title">Pick a time</h2>
+      <div class="presets" role="group" aria-labelledby="preset-title">
+        <button type="button" data-min="1" data-inc="0">1 + 0</button>
+        <button type="button" data-min="3" data-inc="0">3 + 0</button>
+        <button type="button" data-min="3" data-inc="2">3 + 2</button>
+        <button type="button" data-min="5" data-inc="0">5 + 0</button>
+        <button type="button" data-min="5" data-inc="3">5 + 3</button>
+        <button type="button" data-min="10" data-inc="0">10 + 0</button>
+        <button type="button" data-min="10" data-inc="5">10 + 5</button>
+        <button type="button" data-min="15" data-inc="10">15 + 10</button>
+        <button type="button" data-min="30" data-inc="0">30 + 0</button>
+      </div>
+      <div class="stepper" role="group" aria-labelledby="min-title">
+        <p id="min-title">Minutes each</p>
+        <button type="button" data-step="min" data-dir="-1" aria-label="Fewer minutes">&minus;</button>
+        <output id="min-value" aria-live="polite">5</output>
+        <button type="button" data-step="min" data-dir="1" aria-label="More minutes">+</button>
+      </div>
+      <div class="stepper" role="group" aria-labelledby="inc-title">
+        <p id="inc-title">Seconds added per move</p>
+        <button type="button" data-step="inc" data-dir="-1" aria-label="Fewer added seconds">&minus;</button>
+        <output id="inc-value" aria-live="polite">0</output>
+        <button type="button" data-step="inc" data-dir="1" aria-label="More added seconds">+</button>
+      </div>
+      <button type="button" id="open-clock" class="button clock-open">Set the clock</button>
+    </div>
+  </main>
+
+  <div id="clock" class="clock" hidden>
+    <button type="button" class="side side-a" data-side="0">
+      <span class="side-face"><span class="side-name"></span><span class="side-time"></span><span class="side-turn"></span><span class="side-moves"></span></span>
+    </button>
+    <div class="clock-bar" role="group" aria-label="Clock controls">
+      <button type="button" id="pause" aria-label="Pause" title="Pause"><svg aria-hidden="true"><use href="#icon-pause"/></svg></button>
+      <button type="button" id="restart" aria-label="Restart" title="Restart"><svg aria-hidden="true"><use href="#icon-restart"/></svg></button>
+      <button type="button" id="change" aria-label="Change time" title="Change time"><svg aria-hidden="true"><use href="#icon-change"/></svg></button>
+    </div>
+    <button type="button" class="side side-b" data-side="1">
+      <span class="side-face"><span class="side-name"></span><span class="side-time"></span><span class="side-turn"></span><span class="side-moves"></span></span>
+    </button>
+    <p id="clock-status" class="visually-hidden" role="status"></p>
+  </div>
+
+  <svg class="piece-artwork" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/></symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4l13 8-13 8z"/></symbol>
+    <symbol id="icon-restart" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 1 0 2.6-5.9M4 3v5h5"/></symbol>
+    <symbol id="icon-change" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 6h9M18 6h3M3 12h3M12 12h9M3 18h11M20 18h1"/><circle cx="15" cy="6" r="2.4"/><circle cx="9" cy="12" r="2.4"/><circle cx="17" cy="18" r="2.4"/></g></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M4 13l5 5L20 6"/></symbol>
+  </svg>
+
+  <footer>
+    <div class="checks" aria-hidden="true"></div>
+  </footer>
+  <script src="js/clock.js?v=2" defer></script>
+</body>
+</html>

@@ -1,11 +1,12 @@
 # Doctor's Gambit website
 
-Three static pages for the Doctor's Gambit chess community. The site uses plain HTML, CSS and JavaScript with no build step.
+Four static pages for the Doctor's Gambit chess community. The site uses plain HTML, CSS and JavaScript with no build step.
 
 ## Files
 - `index.html`: home page and chess practice board.
 - `events.html`: scrollable list of gatherings.
 - `about.html`: club team.
+- `timer.html`: touch chess clock for over the board games, script in `js/clock.js`. Portrait puts one player at each end of the screen; landscape puts them left and right.
 - `css/style.css`: the whole design. Colours, fonts and spacing are CSS variables at the top (`:root`).
 - `js/main.js`: the practice board and shortest-route game. Without JavaScript the page shows a static board with a knight on e4 and the same caption.
 - `assets/`: logo files, `checks.svg` (divider strip), `fonts/` (self-hosted, each with its OFL.txt).

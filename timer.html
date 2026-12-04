@@ -14,7 +14,8 @@
   <meta property="og:description" content="A touch friendly chess clock for over the board games.">
   <meta property="og:url" content="https://arvinzaker.github.io/doctors_gambit/timer.html">
   <meta property="og:image" content="https://arvinzaker.github.io/doctors_gambit/assets/dg-instagram-1080.png">
-  <link rel="stylesheet" href="css/style.css?v=17">
+  <link rel="stylesheet" href="css/style.css?v=24">
+  <script src="js/site.js?v=1"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to main content</a>
@@ -23,6 +24,7 @@
     <a href="index.html">Home</a>
     <a href="events.html">Events</a>
     <a href="timer.html" aria-current="page">Timer</a>
+    <a href="fun.html">Fun</a>
     <a href="about.html">About</a>
   </nav>
 
@@ -51,6 +53,7 @@
         <output id="min-value" aria-live="polite">5</output>
         <button type="button" data-step="min" data-dir="1" aria-label="More minutes">+</button>
       </div>
+      <p id="egg" class="clock-egg" role="status"></p>
       <div class="stepper" role="group" aria-labelledby="inc-title">
         <p id="inc-title">Seconds added per move</p>
         <button type="button" data-step="inc" data-dir="-1" aria-label="Fewer added seconds">&minus;</button>
@@ -87,6 +90,6 @@
   <footer>
     <div class="checks" aria-hidden="true"></div>
   </footer>
-  <script src="js/clock.js?v=2" defer></script>
+  <script src="js/clock.js?v=3" defer></script>
 </body>
 </html>

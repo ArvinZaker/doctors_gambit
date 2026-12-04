@@ -22,14 +22,29 @@ let alarm = null;  // output node of the alarm while it is scheduled
 function showSettings() {
   $('min-value').textContent = settings.min;
   $('inc-value').textContent = settings.inc;
+  $('egg').textContent = TINY[settings.min] || '';
   setup.querySelectorAll('.presets button').forEach((button) => {
     const on = Number(button.dataset.min) === settings.min && Number(button.dataset.inc) === settings.inc;
     button.setAttribute('aria-pressed', on);
   });
 }
 
+// Easter egg: below one minute the minus button keeps halving.
+const TINY = {
+  0.5: 'Hyper bullet. Are we sure about this?',
+  0.25: 'Supersonic chess. Premove everything.',
+  0.125: 'Ludicrous speed. Your hand is now a blur.',
+  0.0625: 'Quantum chess. You have both won and lost.',
+  0.03125: 'Light speed. The pieces have filed a complaint.',
+};
+
 function step(name, direction) {
   const value = settings[name];
+  if (name === 'min' && (value < 1 || (value === 1 && direction < 0))) {
+    settings.min = Math.max(0.03125, direction < 0 ? value / 2 : value * 2);
+    showSettings();
+    return;
+  }
   const edge = direction > 0 ? value : value - 1;
   const size = edge >= 30 ? 5 : 1;
   const [low, high] = LIMITS[name];

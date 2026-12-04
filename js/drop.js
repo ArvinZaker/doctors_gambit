@@ -134,19 +134,13 @@
     var placed = Object.assign({}, before);
     placed[sq] = kind;
     draw(placed);
+    // One turn, one sound: the piece lands and all its attacks show at the same moment.
+    hits.forEach(function (to) { view.strike(sq, to); });
     sound('move');
-
     setTimeout(function () {
-      hits.forEach(function (to) { view.strike(sq, to); });
-      sound(hits.length ? 'capture' : 'wrong');
-      setTimeout(function () {
-        hits.forEach(function (to) { delete white[to]; delete placed[to]; });
-        if (hits.length) {
-          draw(placed);
-          setTimeout(finish, 180);
-        } else finish();
-      }, hits.length ? 850 : 300);
-    }, 120);
+      hits.forEach(function (to) { delete white[to]; });
+      finish();
+    }, hits.length ? 850 : 300);
 
     function finish() {
       score += hits.length;
@@ -164,7 +158,6 @@
         (over ? ' Game over. Score ' + score + ' out of 16.' : '');
       show.hidden = !better;
       restart.disabled = false;
-      if (over) sound('done');
     }
   }
 

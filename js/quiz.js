@@ -56,6 +56,7 @@
     var inOrder = isPlate || isLesson;      // no levels: one after the other
     var level = 'easy', queue = {}, item, solved, mistakes, hints, hinted, timer;
     var view, line, step, rules, waiting;   // a line of moves on the board
+    var watcher;                            // waits for the board to be on screen
     var boxes, active;                      // a plate of boxes to fill
     var at = 0;                             // place in a section that goes in order
 
@@ -80,7 +81,7 @@
       });
     }
     var prompt = add(quiz, 'p', 'quiz-prompt');
-    var plate, plateImg, boxLayer;
+    var plate, plateImg, boxLayer, parts;
     if (isPlate) {
       plate = add(quiz, 'div', 'quiz-plate');
       plateImg = add(plate, 'img', '');
@@ -88,7 +89,7 @@
       boxLayer = add(plate, 'div', 'quiz-boxes');
     } else {
       var frame = add(quiz, 'div', 'board-frame');
-      var parts = { frame: frame, ranks: add(frame, 'div', 'board-ranks'), board: add(frame, 'div', 'board'), files: add(frame, 'div', 'board-files') };
+      parts = { frame: frame, ranks: add(frame, 'div', 'board-ranks'), board: add(frame, 'div', 'board'), files: add(frame, 'div', 'board-files') };
       parts.ranks.setAttribute('aria-hidden', 'true');
       parts.files.setAttribute('aria-hidden', 'true');
       view = window.DGBoard.create(parts);
@@ -106,17 +107,20 @@
 
     /* ---- Lines: lessons, checkmates, forks and skewers, openings. One board, one behaviour. ---- */
 
-    // Start position, every move, and the colour the player takes.
+    // Start position, every move, the colour the player takes, and how many moves are played before the player's first.
     function lineOf() {
-      if (isLesson) return { fen: item.fen, moves: [item.moves[0]], side: item.fen.split(' ')[1] };
-      if (mode !== 'opening') return { fen: item.fen, moves: item.moves, side: item.fen.split(' ')[1] };
+      if (isLesson) {
+        var first = item.moves[0];
+        return { fen: item.start, moves: item.lead.concat(first, item.replies[first]), side: item.fen.split(' ')[1], lead: item.lead.length };
+      }
+      if (mode !== 'opening') return { fen: item.fen, moves: item.moves, side: item.fen.split(' ')[1], lead: 0 };
       var game = new window.DGChess.Chess(), start = game.fen();
       var moves = item.moves.replace(/\d+\./g, ' ').trim().split(/\s+/).map(function (san) {
         var m = game.move(san);
         return m.from + m.to + (m.promotion || '');
       });
       // The player takes the side that makes the last move of the opening.
-      return { fen: start, moves: moves, side: moves.length % 2 ? 'w' : 'b' };
+      return { fen: start, moves: moves, side: moves.length % 2 ? 'w' : 'b', lead: moves.length % 2 ? 0 : 1 };
     }
 
     function linePrompt() {
@@ -127,8 +131,25 @@
       return side + ' to move. Find the fork or skewer.';
     }
 
-    function setBoard() {
+    // Moves that lead up to the question wait until the board can be seen, so none of them is missed.
+    function whenSeen(run) {
+      if (!window.IntersectionObserver) { run(); return; }
+      watcher = new window.IntersectionObserver(function (entries) {
+        if (!entries.some(function (e) { return e.isIntersecting; })) return;
+        stopWaiting();
+        run();
+      }, { threshold: 0.6 });
+      watcher.observe(parts.frame);
+    }
+
+    function stopWaiting() {
       clearTimeout(timer);
+      if (watcher) watcher.disconnect();
+      watcher = null;
+    }
+
+    function setBoard() {
+      stopWaiting();
       waiting = false;
       hinted = false;
       step = 0;
@@ -140,8 +161,11 @@
         onTry: function (from, to, promotion) {
           if (solved) return true;
           if (from + to + (promotion || '') === line.moves[step]) return true;
-          // A lesson can have several good moves.
-          if (isLesson && item.moves.indexOf(from + to) >= 0) return true;
+          // A lesson can have several good moves, each with its own reply.
+          if (isLesson && item.moves.indexOf(from + to) >= 0) {
+            line.moves.splice(step, 2, from + to, item.replies[from + to]);
+            return true;
+          }
           // Any move that gives checkmate finishes a checkmate puzzle.
           if (mode === 'mate' && rules.mates(from, to, promotion)) { step = line.moves.length - 1; return true; }
           miss('Not that one. Try again, or take a hint.');
@@ -157,8 +181,13 @@
         },
         onWait: function () { status.textContent = colourName(rules.turn()) + ' to move.'; }
       });
-      // The computer moves first when the player has Black in an opening.
-      if (rules.turn() !== line.side) playOn(1);
+      // Play the moves that lead to the player's first turn.
+      if (line.lead) {
+        waiting = true;
+        view.lock(true);
+        status.textContent = 'Watch the moves.';
+        whenSeen(function () { playOn(line.lead); });
+      }
     }
 
     // The computer plays the next moves of the line, one after another.
@@ -374,7 +403,7 @@
 
     show.addEventListener('click', function () {
       if (solved) return;
-      clearTimeout(timer);
+      stopWaiting();
       finish('Here is the answer.');
       if (isPlate) boxes.forEach(function (b, i) { if (!b.filled) fill(i, 'is-shown'); });
       else playOn(line.moves.length - step);

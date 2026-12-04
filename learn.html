@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Learn chess | Doctor's Gambit</title>
+  <meta name="description" content="Label the pieces, learn good moves and castling, and practise checkmates, forks, skewers and openings.">
+  <meta name="theme-color" content="#4A2A1B">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/dg-square-32.png">
+  <link rel="apple-touch-icon" href="assets/dg-square-180.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Learn chess | Doctor's Gambit">
+  <meta property="og:description" content="Practise chess openings, forks, skewers and checkmates, and label the parts of the pieces.">
+  <meta property="og:url" content="https://arvinzaker.github.io/doctors_gambit/learn.html">
+  <meta property="og:image" content="https://arvinzaker.github.io/doctors_gambit/assets/dg-instagram-1080.png">
+  <link rel="stylesheet" href="css/style.css?v=25">
+  <script src="js/site.js?v=1"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+
+  <nav class="site-nav" aria-label="Main navigation">
+    <a href="index.html">Home</a>
+    <a href="events.html">Events</a>
+    <a href="timer.html">Timer</a>
+    <a href="learn.html" aria-current="page">Learn</a>
+    <a href="fun.html">Fun</a>
+    <a href="about.html">About</a>
+  </nav>
+
+  <main id="main" class="subpage">
+    <header class="subpage-header">
+      <img class="subpage-logo" src="assets/dg-square.svg" width="112" height="112" alt="Doctor's Gambit">
+      <h1>Learn chess</h1>
+    </header>
+    <noscript><p>The practice boards need JavaScript.</p></noscript>
+    <div id="practice" hidden></div>
+  </main>
+
+  <footer>
+    <div class="checks" aria-hidden="true"></div>
+  </footer>
+  <script src="js/pieces.js?v=1" defer></script>
+  <script src="vendor/chess/chess.js?v=1" defer></script>
+  <script src="js/board.js?v=7" defer></script>
+  <script src="js/quiz-data.js?v=7" defer></script>
+  <script src="js/quiz.js?v=10" defer></script>
+</body>
+</html>

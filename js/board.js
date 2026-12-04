@@ -245,7 +245,7 @@
 
     /* Show a new position. rules: pieces(), targets(sq), canMove(sq), move(from, to, promotion), and optionally
        threat() and mark(sq). setup: flipped, last [from, to], selected, cursor, keepSelected,
-       onTry(from, to, promotion) (return false to refuse), onMoved(), onWait(). */
+       onTry(from, to, promotion) (return false to refuse), onMoved(), onWait(), onSquare(sq) (every tap goes here). */
     function set(newRules, setup) {
       rules = newRules;
       options = setup || {};
@@ -262,6 +262,12 @@
       selected = from;
       draw(false);
       if (to) arrow(overlay.querySelector('svg'), from, to, 'is-hint');
+    }
+
+    // An attack from one square on another: arrow and sparks, without moving a piece.
+    function strike(from, to) {
+      arrow(overlay.querySelector('svg'), from, to, 'is-attack');
+      burst(to, 16, 13, 'is-capture');
     }
 
     function move(from, to, promotion) {
@@ -316,6 +322,7 @@
     function tap(sq) {
       if (!rules || locked) return;
       cursor = sq;
+      if (options.onSquare) { options.onSquare(sq); return; }
       if (!chooser.hidden) {
         selected = null;
       } else if (selected && rules.targets(selected).indexOf(sq) >= 0) {
@@ -360,7 +367,7 @@
     board.setAttribute('role', 'grid');
     board.setAttribute('aria-label', 'Chessboard, 8 by 8');
 
-    return { set: set, move: move, hint: hint, focus: focus, lock: function (on) { locked = on; } };
+    return { set: set, move: move, strike: strike, hint: hint, focus: focus, lock: function (on) { locked = on; } };
   }
 
   window.DGBoard = { create: create, chess: chess, parse: parse };

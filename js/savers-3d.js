@@ -181,24 +181,112 @@
     return names.map(function (name) { return pieceData(window.DGMesh[name]); });
   }
 
-  function flying(canvas, env) {
-    var art = renderer(canvas, env.gl, black, 0), models = art.pieces(pieces()), fleet = [];
-    for (var i = 0; i < 12; i++) {
-      fleet.push({
-        phase: i * tau / 12, drift: 0.23 + Math.random() * 0.18,
-        spin: 0.63 + Math.random() * 0.53, size: 1.55 + Math.random() * 0.40
-      });
+  // Each flying piece is a capsule along its own axis, so heads, bases and sides are what touch.
+  function capsule(data) {
+    var height = 0, radius = 0;
+    for (var i = 0; i < data.length; i += 9) {
+      height = Math.max(height, data[i + 1]);
+      radius = Math.max(radius, Math.hypot(data[i], data[i + 2]));
     }
-    return art.player(function (dt, time) {
+    radius = Math.min(radius * 0.8, height / 2);
+    return { middle: height / 2, radius: radius, half: height / 2 - radius };
+  }
+
+  // Closest points of two segments, each given as centre, unit direction and half length.
+  function closest(p, u, a, q, v, b) {
+    var w = [p[0] - q[0], p[1] - q[1], p[2] - q[2]];
+    var uv = dot(u, v), uw = dot(u, w), vw = dot(v, w), free = 1 - uv * uv;
+    var s = free > 1e-6 ? Math.max(-a, Math.min(a, (uv * vw - uw) / free)) : 0;
+    var t = Math.max(-b, Math.min(b, vw + uv * s));
+    s = Math.max(-a, Math.min(a, uv * t - uw));
+    return [[p[0] + u[0] * s, p[1] + u[1] * s, p[2] + u[2] * s], [q[0] + v[0] * t, q[1] + v[1] * t, q[2] + v[2] * t]];
+  }
+
+  var deep = 2.1, cruise = 1.5;
+
+  function flying(canvas, env) {
+    var art = renderer(canvas, env.gl, black, 0), data = pieces(), models = art.pieces(data);
+    var shapes = data.map(capsule), fleet = [];
+
+    // Half width and half height of the view at depth z, matching the camera below.
+    function view(z) {
+      var aspect = Math.max(1, canvas.width) / Math.max(1, canvas.height);
+      return [(11 - z) / 1.9 * Math.max(1, aspect), (11 - z) / 1.9 / Math.min(1, aspect)];
+    }
+    function between(limit) { return (Math.random() * 2 - 1) * limit; }
+    function spinRate() { return (0.5 + Math.random() * 0.8) * (Math.random() < 0.5 ? -1 : 1); }
+
+    for (var i = 0; i < 12; i++) {
+      var size = 1.55 + Math.random() * 0.40, shape = shapes[i % 6], z = between(deep), room = view(z);
+      var p = {
+        type: i % 6, color: i < 6 ? ivory : dark, size: size, middle: shape.middle,
+        radius: shape.radius * size, half: shape.half * size,
+        yaw: Math.random() * tau, pitch: Math.random() * tau, turn: spinRate(), roll: spinRate()
+      };
+      // Start in the free spot farthest from the others.
+      for (var attempt = 0, best = -1; attempt < 30; attempt++) {
+        var at = [between(room[0] * 0.8), between(room[1] * 0.8), z], nearest = 1e9;
+        fleet.forEach(function (o) { nearest = Math.min(nearest, Math.hypot(at[0] - o.pos[0], at[1] - o.pos[1], at[2] - o.pos[2])); });
+        if (nearest > best) { best = nearest; p.pos = at; }
+      }
+      var way = unit(between(1), between(1), between(0.5));
+      p.vel = [way[0] * cruise, way[1] * cruise, way[2] * cruise];
+      fleet.push(p);
+    }
+
+    function axis(p) {
+      var b = Math.sin(p.pitch);
+      return [Math.sin(p.yaw) * b, Math.cos(p.pitch), Math.cos(p.yaw) * b];
+    }
+
+    function meet(p, q) {
+      var points = closest(p.pos, axis(p), p.half, q.pos, axis(q), q.half), a = points[0], b = points[1];
+      var gap = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), overlap = p.radius + q.radius - gap;
+      if (overlap <= 0) return;
+      var n = gap > 1e-6 ? [(b[0] - a[0]) / gap, (b[1] - a[1]) / gap, (b[2] - a[2]) / gap] : [1, 0, 0];
+      var closing = 0, k;
+      for (k = 0; k < 3; k++) closing += (p.vel[k] - q.vel[k]) * n[k];
+      for (k = 0; k < 3; k++) {
+        p.pos[k] -= n[k] * overlap / 2;
+        q.pos[k] += n[k] * overlap / 2;
+        if (closing > 0) { p.vel[k] -= n[k] * closing; q.vel[k] += n[k] * closing; }
+      }
+      if (closing > 0.2) {
+        // A knock changes how both pieces tumble.
+        p.turn = spinRate(); p.roll = spinRate();
+        q.turn = spinRate(); q.roll = spinRate();
+      }
+    }
+
+    function wall(p, k, limit) {
+      var reach = Math.abs(axis(p)[k]) * p.half + p.radius, room = Math.max(0, limit - reach);
+      if (p.pos[k] > room) { p.pos[k] = room; p.vel[k] = -Math.abs(p.vel[k]); }
+      else if (p.pos[k] < -room) { p.pos[k] = -room; p.vel[k] = Math.abs(p.vel[k]); }
+    }
+
+    return art.player(function (dt) {
+      var i, j, k, p;
+      for (i = 0; i < fleet.length; i++) {
+        p = fleet[i];
+        for (k = 0; k < 3; k++) p.pos[k] += p.vel[k] * dt;
+        p.yaw += p.turn * dt;
+        p.pitch += p.roll * dt;
+      }
+      for (i = 0; i < fleet.length; i++) {
+        for (j = i + 1; j < fleet.length; j++) meet(fleet[i], fleet[j]);
+      }
       art.begin(0, 0, 11, 0, 0, -1, 1.9);
-      for (var i = 0; i < fleet.length; i++) {
-        var p = fleet[i], z = 2.1 * Math.sin(p.phase * 3 + time * 0.27);
-        var span = (11 - z) / 1.9 - 1.05;
-        var wide = Math.min(2, Math.max(1, canvas.width / Math.max(1, canvas.height)));
-        var tall = Math.min(2, Math.max(1, canvas.height / Math.max(1, canvas.width)));
-        art.draw(models[i % 6], wide * span * Math.sin(p.phase + time * p.drift),
-          tall * span * Math.sin(p.phase * 2 + time * p.drift * 0.84), z, p.size,
-          p.phase + time * p.spin, p.phase + time * p.spin * 0.78, 0.45, i < 6 ? ivory : dark);
+      for (i = 0; i < fleet.length; i++) {
+        p = fleet[i];
+        wall(p, 2, deep + p.half + p.radius);
+        var room = view(p.pos[2]);
+        wall(p, 0, room[0]);
+        wall(p, 1, room[1]);
+        // Drift back to the cruising speed after hard or soft knocks.
+        var speed = Math.hypot(p.vel[0], p.vel[1], p.vel[2]) || 1;
+        var ease = 1 + (cruise / speed - 1) * Math.min(1, dt);
+        for (k = 0; k < 3; k++) p.vel[k] *= ease;
+        art.draw(models[p.type], p.pos[0], p.pos[1], p.pos[2], p.size, p.yaw, p.pitch, p.middle, p.color);
       }
     });
   }
@@ -451,6 +539,19 @@
       }
 
       build();
+      // Small pieces in the corners of most cells, clear of the walking line.
+      for (at = 0; at < cells; at++) {
+        var first = Math.floor(Math.random() * 4);
+        var many = Math.random() < 0.15 ? 0 : Math.random() < 0.65 ? 1 : 2;
+        for (var k = 0; k < many; k++) {
+          var corner = (first + k) % 4;
+          statues.push({
+            x: centerX(at) + (corner & 1 ? 0.86 : -0.86), z: centerZ(at) + (corner & 2 ? 0.86 : -0.86),
+            type: Math.floor(Math.random() * 6), small: 0.42 + Math.random() * 0.2
+          });
+        }
+      }
+
       segment = phase = yaw = wait = 0;
       x = centerX(0); z = centerZ(0);
       face();
@@ -490,8 +591,9 @@
       art.scene(walls, 1);
       for (var i = 0; i < statues.length; i++) {
         var p = statues[i];
-        art.draw(models[p.type], p.x, 0, p.z, p.type === 0 ? 1.52 : 1.31,
-          time * 0.78 + i, 0, 0, p.type === 0 ? pipeColors[3] : i % 2 ? dark : ivory);
+        var goal = p.type === 0 && !p.small;
+        art.draw(models[p.type], p.x, 0, p.z, p.small || (goal ? 1.15 : 0.9),
+          time * 0.78 + i, 0, 0, goal ? pipeColors[3] : i % 3 ? ivory : p.small ? pipeColors[i % 4] : dark);
       }
     });
   }

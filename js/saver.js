@@ -6,9 +6,12 @@
 // For 'webgl', env.gl is the context; set the viewport from canvas.width and canvas.height.
 // env.sprite('knight', 'white') is a loaded-or-loading Image of that 3D render (check .complete && .naturalWidth).
 // dt and time are in seconds. resize() is called after env and the canvas have the new size.
+// Scrolling or the + and - keys (with or without Ctrl) change the speed; 0 puts it back to normal.
 (function () {
   'use strict';
   var sprites = {};
+  var SPEEDS = [0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6];
+  var NORMAL = 3;
 
   function sprite(piece, side) {
     var key = piece + '-' + side;
@@ -23,11 +26,32 @@
     box.tabIndex = -1;
     box.setAttribute('role', 'dialog');
     box.setAttribute('aria-modal', 'true');
-    box.setAttribute('aria-label', saver.name + ' screensaver. Tap or press a key to close.');
+    box.setAttribute('aria-label', saver.name + ' screensaver. Scroll or press plus and minus for speed. Tap or press another key to close.');
     var canvas = box.appendChild(document.createElement('canvas'));
     document.body.appendChild(box);
     document.documentElement.classList.add('has-saver');
     var env = { sprite: sprite }, running, request, before = null, time = 0, full = false;
+    var level = NORMAL, wheel = 0, label = box.appendChild(document.createElement('div')), hide;
+    label.className = 'saver-speed';
+    label.setAttribute('role', 'status');
+    label.hidden = true;
+
+    function setSpeed(next) {
+      level = Math.max(0, Math.min(SPEEDS.length - 1, next));
+      label.textContent = 'Speed ' + SPEEDS[level] + '\u00d7';
+      label.hidden = false;
+      clearTimeout(hide);
+      hide = setTimeout(function () { label.hidden = true; }, 1200);
+    }
+
+    // One step per mouse wheel notch; small touchpad movements add up to a step.
+    function scroll(event) {
+      event.preventDefault();
+      wheel += event.deltaY * (event.deltaMode === 1 ? 33 : 1);
+      if (Math.abs(wheel) < 50) return;
+      setSpeed(level + (wheel < 0 ? 1 : -1));
+      wheel = 0;
+    }
 
     function size() {
       env.width = box.clientWidth;
@@ -43,13 +67,19 @@
     function tick(now) {
       var dt = before === null ? 0 : Math.min((now - before) / 1000, 0.05);
       before = now;
-      time += dt;
-      running.frame(dt, time);
+      // Faster speeds run several short steps, so nothing jumps through a wall.
+      var total = dt * SPEEDS[level];
+      var steps = Math.max(1, Math.ceil(total / 0.05));
+      for (var i = 0; i < steps; i++) {
+        time += total / steps;
+        running.frame(total / steps, time);
+      }
       request = requestAnimationFrame(tick);
     }
 
     function close() {
       cancelAnimationFrame(request);
+      clearTimeout(hide);
       if (running && running.stop) running.stop();
       window.removeEventListener('resize', resize);
       document.removeEventListener('keydown', key, true);
@@ -61,7 +91,14 @@
       if (back) back.focus();
     }
 
-    function key(event) { event.preventDefault(); close(); }
+    function key(event) {
+      event.preventDefault();
+      if (/^(Control|Shift|Alt|AltGraph|Meta)$/.test(event.key)) return;
+      if (event.key === '+' || event.key === '=') setSpeed(level + 1);
+      else if (event.key === '-' || event.key === '_') setSpeed(level - 1);
+      else if (event.key === '0') setSpeed(NORMAL);
+      else close();
+    }
     function change() { if (document.fullscreenElement) full = true; else if (full) close(); }
 
     size();
@@ -79,6 +116,7 @@
     document.addEventListener('keydown', key, true);
     document.addEventListener('fullscreenchange', change);
     box.addEventListener('click', close);
+    box.addEventListener('wheel', scroll, { passive: false });
     if (box.requestFullscreen) box.requestFullscreen().catch(function () { /* the page-sized view stays */ });
     box.focus();
   }

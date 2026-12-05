@@ -3,7 +3,6 @@
   'use strict';
 
   var PIECES = ['king', 'queen', 'bishop', 'knight', 'rook', 'pawn'];
-  var SIDES = ['white', 'black'];
   var PIECE_NAMES = {
     king: 'King',
     queen: 'Queen',
@@ -271,7 +270,266 @@
     }
   });
 
-  /* 2. Starfield */
+  // Convex outline of a sprite's visible pixels, in 0..1 image coordinates.
+  var outlines = {};
+  function outline(img, key) {
+    if (outlines[key]) return outlines[key];
+    var n = 128, c = document.createElement('canvas'), pts = [], x, y;
+    c.width = c.height = n;
+    var g = c.getContext('2d');
+    g.drawImage(img, 0, 0, n, n);
+    var image = g.getImageData(0, 0, n, n);
+    var data = image && image.data;
+    if (data) {
+      for (y = 0; y < n; y++) {
+        var left = -1, right = -1;
+        for (x = 0; x < n; x++) {
+          if (data[(y * n + x) * 4 + 3] > 128) { if (left < 0) left = x; right = x; }
+        }
+        if (left >= 0) pts.push([left / n, y / n], [left / n, (y + 1) / n], [(right + 1) / n, y / n], [(right + 1) / n, (y + 1) / n]);
+      }
+    }
+    if (!pts.length) pts = [[0, 0], [1, 0], [1, 1], [0, 1]];
+    outlines[key] = hull(pts);
+    return outlines[key];
+  }
+
+  function hull(pts) {
+    pts.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    function half(list) {
+      var out = [];
+      list.forEach(function (p) {
+        while (out.length > 1) {
+          var a = out[out.length - 2], b = out[out.length - 1];
+          if ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) > 0) break;
+          out.pop();
+        }
+        out.push(p);
+      });
+      out.pop();
+      return out;
+    }
+    return half(pts).concat(half(pts.slice().reverse()));
+  }
+
+  function centroid(poly) {
+    var area = 0, x = 0, y = 0;
+    for (var i = 0; i < poly.length; i++) {
+      var a = poly[i], b = poly[(i + 1) % poly.length], cross = a[0] * b[1] - b[0] * a[1];
+      area += cross;
+      x += (a[0] + b[0]) * cross;
+      y += (a[1] + b[1]) * cross;
+    }
+    return area ? [x / (3 * area), y / (3 * area)] : [0.5, 0.5];
+  }
+
+  /* 2. Spin bounce: the piece spins, and the part of its outline that touches the wall is what bounces. */
+  DGSaver.add({
+    id: 'spin',
+    name: 'Spin bounce',
+    kind: '2d',
+    icon: 'rook-white',
+    start: function (canvas, env) {
+      var piece = PIECES[Math.floor(Math.random() * PIECES.length)];
+      var side = 'white';
+      var glow = GLOW_COLORS[0];
+      var hits = 0;
+      var sparks = [];
+      var x = env.width * rand(0.35, 0.65);
+      var y = env.height * rand(0.35, 0.65);
+      var heading = rand(0.5, 1.07) + Math.floor(Math.random() * 4) * Math.PI / 2;
+      var speed = 0, vx = 0, vy = 0;
+      var angle = rand(0, Math.PI * 2);
+      var spin = rand(1.2, 2) * (Math.random() < 0.5 ? -1 : 1);
+      var shape = null;
+
+      function measure() {
+        var minDim = Math.max(1, Math.min(env.width, env.height));
+        speed = Math.max(130, minDim * 0.34);
+        vx = Math.cos(heading) * speed;
+        vy = Math.sin(heading) * speed;
+        shape = null;
+      }
+
+      // Outline corners relative to the centre of mass, in pixels.
+      function build(img) {
+        var box = Math.max(90, Math.min(Math.min(env.width, env.height) * 0.32, 240));
+        var size = fitSprite(img, box, box);
+        var poly = outline(img, piece + '-' + side);
+        var mid = centroid(poly);
+        shape = {
+          w: size.w, h: size.h, mid: mid,
+          inertia: 0,
+          points: poly.map(function (p) { return [(p[0] - mid[0]) * size.w, (p[1] - mid[1]) * size.h]; })
+        };
+        // Solid box estimate of the moment of inertia, for a mass of 1.
+        var xs = shape.points.map(function (p) { return p[0]; });
+        var ys = shape.points.map(function (p) { return p[1]; });
+        var bw = Math.max.apply(null, xs) - Math.min.apply(null, xs);
+        var bh = Math.max.apply(null, ys) - Math.min.apply(null, ys);
+        shape.inertia = (bw * bw + bh * bh) / 12;
+      }
+
+      // (nx, ny) points from the wall into the screen; the wall is the line p . n = limit.
+      function collide(nx, ny, limit) {
+        var c = Math.cos(angle), s = Math.sin(angle);
+        var turned = shape.points.map(function (p) { return [p[0] * c - p[1] * s, p[0] * s + p[1] * c]; });
+        var depths = turned.map(function (p) { return limit - ((x + p[0]) * nx + (y + p[1]) * ny); });
+        var deepest = Math.max.apply(null, depths);
+        if (deepest <= 0) return;
+        var rx = 0, ry = 0, count = 0;
+        turned.forEach(function (p, i) {
+          if (depths[i] > deepest - 1) { rx += p[0]; ry += p[1]; count++; }
+        });
+        rx /= count;
+        ry /= count;
+        x += nx * deepest;
+        y += ny * deepest;
+        var into = (vx - spin * ry) * nx + (vy + spin * rx) * ny;
+        if (into >= 0) return;
+        var arm = rx * ny - ry * nx;
+        var impulse = -2 * into / (1 + arm * arm / shape.inertia);
+        vx += impulse * nx;
+        vy += impulse * ny;
+        spin += arm * impulse / shape.inertia;
+        // Keep it lively: a steady speed, a spin that never stops or blurs, and always away from the wall.
+        spin = (spin < 0 ? -1 : 1) * clamp(Math.abs(spin), 0.8, 3.5);
+        var away = vx * nx + vy * ny;
+        var along = vx * -ny + vy * nx;
+        var norm = Math.hypot(away, along) || 1;
+        away = clamp(away / norm, 0.35, 0.94);
+        along = (along < 0 ? -1 : 1) * Math.sqrt(1 - away * away);
+        vx = speed * (away * nx - along * ny);
+        vy = speed * (away * ny + along * nx);
+        heading = Math.atan2(vy, vx);
+        hits++;
+        glow = pickOther(GLOW_COLORS, glow);
+        for (var i = 0; i < 16; i++) {
+          var a = Math.atan2(ny, nx) + rand(-1.4, 1.4), v = rand(60, 260);
+          sparks.push({ x: x + rx, y: y + ry, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, color: glow });
+        }
+      }
+
+      measure();
+
+      return {
+        resize: function () {
+          x = clamp(x, 0, env.width);
+          y = clamp(y, 0, env.height);
+          measure();
+        },
+        frame: function (dt) {
+          var ew = Math.max(1, env.width);
+          var eh = Math.max(1, env.height);
+          var ctx = env.ctx;
+          var img = env.sprite(piece, side);
+          ctx.fillStyle = '#000';
+          ctx.fillRect(0, 0, ew, eh);
+          if (!spriteReady(img)) return;
+          if (!shape) build(img);
+
+          x += vx * dt;
+          y += vy * dt;
+          angle += spin * dt;
+          collide(1, 0, 0);
+          collide(-1, 0, -ew);
+          collide(0, 1, 0);
+          collide(0, -1, -eh);
+
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(angle);
+          ctx.shadowColor = glow;
+          ctx.shadowBlur = 22;
+          drawPieceSprite(ctx, img, -shape.mid[0] * shape.w, -shape.mid[1] * shape.h, shape.w, shape.h);
+          ctx.restore();
+
+          for (var j = sparks.length - 1; j >= 0; j--) {
+            var p = sparks[j];
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.life -= dt * 1.8;
+            if (p.life <= 0) { sparks.splice(j, 1); continue; }
+            ctx.save();
+            ctx.globalAlpha = p.life;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          ctx.save();
+          ctx.fillStyle = 'rgba(244, 233, 208, 0.45)';
+          ctx.font = '13px "EB Garamond", Georgia, serif';
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText('Edge hits: ' + hits, ew - 14, eh - 10);
+          ctx.restore();
+        },
+        stop: function () {}
+      };
+    }
+  });
+
+  // Starfield materials: photo textures (Poly Haven, CC0) and painted metals and gems,
+  // laid over the white render so its light and shadow stay.
+  var PHOTOS = ['marble', 'wood', 'rosewood', 'rust', 'moss', 'lichen', 'denim', 'brick'];
+  var PAINTS = {
+    gold: ['#fff1b0', '#d9a21b', '#fbe27a', '#8a5a0a'],
+    silver: ['#ffffff', '#8f9bab', '#e8eef5', '#4d5866'],
+    copper: ['#ffd0a8', '#b85c2a', '#f2a070', '#6a2c12'],
+    jade: ['#d6ffe6', '#1f9d6b', '#8fe3b8', '#0b4a33'],
+    ruby: ['#ffc2cf', '#c4123c', '#ff6a86', '#5a0518'],
+    sapphire: ['#c9dcff', '#1f4fd1', '#7fa6ff', '#0a1f63'],
+    amethyst: ['#ecd6ff', '#7b35b8', '#c996f5', '#321052'],
+    aurora: ['#7dffb2', '#3fb6ff', '#b06bff', '#ff6fb5']
+  };
+  var MATERIALS = ['white', 'black'].concat(PHOTOS, Object.keys(PAINTS));
+  var photos = {}, skins = {};
+
+  function skin(env, piece, material) {
+    if (material === 'white' || material === 'black') return env.sprite(piece, material);
+    var key = piece + '-' + material;
+    if (skins[key]) return skins[key];
+    var base = env.sprite(piece, 'white'), photo = null;
+    if (!PAINTS[material]) {
+      if (!photos[material]) { photos[material] = new Image(); photos[material].src = 'assets/textures/' + material + '.webp'; }
+      photo = photos[material];
+      if (!spriteReady(photo)) return null;
+    }
+    if (!spriteReady(base)) return null;
+    var size = fitSprite(base, 480, 480);
+    var c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(size.w));
+    c.height = Math.max(1, Math.round(size.h));
+    var g = c.getContext('2d');
+    g.drawImage(base, 0, 0, c.width, c.height);
+    g.globalCompositeOperation = 'multiply';
+    if (photo) {
+      g.drawImage(photo, 0, 0, c.height, c.height);
+    } else {
+      var shade = g.createLinearGradient(0, 0, c.width, c.height);
+      PAINTS[material].forEach(function (color, i) { shade.addColorStop(i / 3, color); });
+      g.fillStyle = shade;
+      g.fillRect(0, 0, c.width, c.height);
+    }
+    // Lift dark materials off the black sky, then cut back to the piece shape.
+    g.globalCompositeOperation = 'lighter';
+    g.globalAlpha = 0.16;
+    g.drawImage(base, 0, 0, c.width, c.height);
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = 'destination-in';
+    g.drawImage(base, 0, 0, c.width, c.height);
+    // Read like a loaded image, so it draws the same way as the renders.
+    c.complete = true;
+    c.naturalWidth = c.width;
+    c.naturalHeight = c.height;
+    skins[key] = c;
+    return c;
+  }
+
+  /* 3. Starfield */
   DGSaver.add({
     id: 'starfield',
     name: 'Starfield',
@@ -282,6 +540,20 @@
       var PIECE_COUNT = 12;
       var stars = [];
       var flyers = [];
+      var deck = [];
+
+      // Deal materials like cards, so every one shows up before any repeats.
+      function nextMaterial() {
+        if (!deck.length) {
+          deck = MATERIALS.slice();
+          for (var i = deck.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1)), held = deck[i];
+            deck[i] = deck[j];
+            deck[j] = held;
+          }
+        }
+        return deck.pop();
+      }
 
       function resetStar(s, randomZ) {
         do {
@@ -301,7 +573,7 @@
         f.z = randomZ ? rand(0.16, 1) : 1;
         f.speed = rand(0.18, 0.30);
         f.piece = PIECES[Math.floor(Math.random() * PIECES.length)];
-        f.side = SIDES[Math.floor(Math.random() * SIDES.length)];
+        f.material = nextMaterial();
       }
 
       for (var i = 0; i < STAR_COUNT; i++) {
@@ -372,7 +644,7 @@
               resetFlyer(fl, false);
               continue;
             }
-            var img = env.sprite(fl.piece, fl.side);
+            var img = skin(env, fl.piece, fl.material);
             if (!spriteReady(img)) continue;
             var fitted = fitSprite(img, size, size);
             var fadeIn = clamp((1 - fl.z) / 0.25, 0, 1);
@@ -388,7 +660,7 @@
     }
   });
 
-  /* 3. Mystify */
+  /* 4. Mystify */
   DGSaver.add({
     id: 'mystify',
     name: 'Mystify',
@@ -525,7 +797,7 @@
     }
   });
 
-  /* 4. Marquee */
+  /* 5. Marquee */
   DGSaver.add({
     id: 'marquee',
     name: 'Marquee',
@@ -614,7 +886,7 @@
     }
   });
 
-  /* 5. Piece slideshow */
+  /* 6. Piece slideshow */
   DGSaver.add({
     id: 'slideshow',
     name: 'Piece slideshow',

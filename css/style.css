@@ -539,13 +539,20 @@ button.dice-sq:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
 .dice-tally caption{text-align:left;margin-bottom:var(--s1)}
 .dice-tally th,.dice-tally td{padding:3px var(--s1);border-bottom:1px solid var(--copper);text-align:left}
 /* saver downloads */
-.saver-downloads{margin-top:var(--s3)}
-.saver-downloads h3{margin:0 0 var(--s1)}
-.download-grid{display:grid;gap:var(--s2);grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));margin-top:var(--s2)}
-.download-grid div{padding:var(--s2);border:3px solid var(--copper);background:var(--leather-deep)}
-.download-grid h4{margin:0 0 var(--s1);font:1.3rem var(--font-heading);color:var(--pale-gold)}
-.download-grid p{margin:0 0 var(--s1)}
-.download-grid a{color:var(--pale-gold)}
-/* knight run */
-.run-canvas{display:block;width:100%;max-width:50rem;aspect-ratio:10/3;margin:var(--s2) auto 0;border:3px solid var(--copper);background:var(--leather-deep);cursor:pointer;touch-action:manipulation}
-.run-readout{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.saver-downloads{margin-top:var(--s2);font-size:1rem}
+.saver-downloads h3{margin:0 0 4px;font-size:1.3rem}
+.saver-downloads p{margin:0 0 var(--s1)}
+.download-grid{display:grid;gap:var(--s1);grid-template-columns:repeat(3,minmax(0,1fr))}
+.download-button{display:block;padding:6px var(--s1);border:2px solid var(--pale-gold);border-radius:4px;color:var(--pale-gold);font:1.1rem var(--font-heading);text-align:center;text-decoration:none}
+.download-button:hover,.download-button:focus-visible{background:var(--pale-gold);color:var(--ink)}
+.download-grid details{margin-top:4px;font-size:.95rem}
+.download-grid summary{cursor:pointer;color:var(--text)}
+.download-grid details p{margin:4px 0 0}
+/* tower defense */
+.td-canvas{display:block;width:100%;max-width:50rem;aspect-ratio:14/9;margin:var(--s1) auto;border:3px solid var(--copper);background:var(--leather-deep);touch-action:manipulation}
+.td-canvas:focus-visible{outline:3px solid var(--pale-gold);outline-offset:2px}
+.td-hud{max-width:50rem;margin:var(--s1) auto 0;font:1.2rem var(--font-heading);color:var(--pale-gold);white-space:pre}
+.td-info{max-width:50rem;min-height:3.2em;margin:0 auto var(--s1)}
+.td-buttons{display:flex;gap:var(--s1);flex-wrap:wrap;max-width:50rem;margin:0 auto}
+.td-buttons button{padding:var(--s1) var(--s2);border:2px solid var(--pale-gold);border-radius:4px;background:transparent;color:var(--pale-gold);font:1.1rem var(--font-heading);cursor:pointer}
+.td-buttons button:disabled{opacity:.45;cursor:default}

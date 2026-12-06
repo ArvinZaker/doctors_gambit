@@ -83,7 +83,7 @@
     var path = makePath(), road = {};
     path.forEach(function (p) { road[key(p[0], p[1])] = true; });
     return { path: path, road: road, towers: [], enemies: [], queue: [], spawnIn: 0, wave: 0, active: false,
-      money: START_MONEY, lives: START_LIVES, over: false, kills: 0, sent: 0 };
+      money: START_MONEY, lives: START_LIVES, over: false, kills: 0, sent: 0, pops: [] };
   }
 
   function towerAt(g, c, r) {
@@ -164,7 +164,9 @@
       if (g.spawnIn <= 0) { spawn(g, g.queue.shift()); g.spawnIn = 0.9; }
     }
     var end = g.path.length - 1;
-    g.enemies.forEach(function (e) { e.p += e.speed * dt; });
+    g.enemies.forEach(function (e) { e.p += e.speed * dt; e.hit = Math.max(0, (e.hit || 0) - dt); });
+    g.pops.forEach(function (o) { o.t -= dt; });
+    g.pops = g.pops.filter(function (o) { return o.t > 0; });
     g.enemies = g.enemies.filter(function (e) {
       if (e.p < end) return true;
       g.lives -= e.lives;
@@ -177,7 +179,7 @@
       var hit = false, spec = TOWERS[t.tier];
       g.enemies.forEach(function (e) {
         var cell = g.path[Math.min(end, Math.round(e.p))];
-        if (t.keys[key(cell[0], cell[1])]) { e.hp -= spec.dmg; hit = true; }
+        if (t.keys[key(cell[0], cell[1])]) { e.hp -= spec.dmg; e.hit = 0.15; hit = true; }
       });
       if (hit) { t.cool = spec.every; t.flash = 0.18; } else t.cool = 0;
     });
@@ -185,6 +187,7 @@
       if (e.hp > 0) return true;
       g.money += e.reward;
       g.kills++;
+      g.pops.push({ p: e.p, text: '+' + e.reward, t: 0.9 });
       return false;
     });
     if (g.lives <= 0) { g.lives = 0; g.over = true; g.active = false; return; }
@@ -207,7 +210,11 @@
   var actButton = section.querySelector('.td-act'), sellButton = section.querySelector('.td-sell');
   var waveButton = section.querySelector('.td-wave'), speedButton = section.querySelector('.td-speed');
   var mapButton = section.querySelector('.td-map');
-  var W = COLS * CELL, H = ROWS * CELL, shapes = {};
+  var HUD = 48, W = COLS * CELL, H = ROWS * CELL + HUD, shapes = {};
+  var logo = new Image();
+  logo.src = 'assets/dg-square.svg';
+  logo.onload = function () { draw(); };
+  var TINT = ['#A8693A', '#C3C9D2', '#E6C27A', '#7FB3D5', '#C58CF0'];
   var game = newGame(), cursor = { c: 0, r: 0 }, speed = 1, running = false, last = 0;
   canvas.width = W; canvas.height = H;
   cursor = firstFree();
@@ -240,26 +247,26 @@
 
   function centre(c, r) { return [c * CELL + CELL / 2, r * CELL + CELL / 2]; }
 
-  function tint(cells, colour) {
-    ctx.fillStyle = colour;
-    cells.forEach(function (p) { ctx.fillRect(p[0] * CELL, p[1] * CELL, CELL, CELL); });
+  function onPath(pos) {
+    var i = Math.min(game.path.length - 2, Math.max(0, Math.floor(pos))), f = Math.max(0, Math.min(1, pos - i));
+    var p = centre(game.path[i][0], game.path[i][1]), q = centre(game.path[i + 1][0], game.path[i + 1][1]);
+    return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f];
   }
 
-  function spot() {
-    var t = towerAt(game, cursor.c, cursor.r);
-    return t;
-  }
+  function spot() { return towerAt(game, cursor.c, cursor.r); }
+
+  function name(c, r) { return 'abcdefghijklmn'.charAt(c) + (ROWS - r); }
 
   function describe() {
     var t = spot(), line;
     if (game.over) line = 'The road is lost. Press New map to try again.';
     else if (t) {
       var now = TOWERS[t.tier], next = upgradeCost(t);
-      line = now.name[0].toUpperCase() + now.name.slice(1) + ' on ' + 'abcdefghijklmn'.charAt(t.c) + (t.r + 1) + ': hits ' + Object.keys(t.keys).length +
+      line = now.name[0].toUpperCase() + now.name.slice(1) + ' on ' + name(t.c, t.r) + ' hits ' + Object.keys(t.keys).length +
         ' squares for ' + now.dmg + ' damage every ' + now.every + ' s. ' +
         (next === null ? 'The queen is the top piece.' : 'Upgrade to ' + TOWERS[t.tier + 1].name + ' costs ' + next + '.') + ' Selling gives ' + sellValue(t) + '.';
     } else if (game.road[key(cursor.c, cursor.r)]) line = 'This is the road. Pick a board square to build a pawn (' + TOWERS[0].cost + ').';
-    else line = 'Empty square ' + 'abcdefghijklmn'.charAt(cursor.c) + (cursor.r + 1) + '. A pawn costs ' + TOWERS[0].cost + ' and hits the four diagonal squares.';
+    else line = 'Empty square ' + name(cursor.c, cursor.r) + '. A pawn costs ' + TOWERS[0].cost + ' and hits the four diagonal squares.';
     info.textContent = line;
     actButton.disabled = game.over || (t ? upgradeCost(t) === null || game.money < upgradeCost(t) : game.road[key(cursor.c, cursor.r)] || game.money < TOWERS[0].cost);
     actButton.textContent = t ? (upgradeCost(t) === null ? 'Top piece' : 'Upgrade to ' + TOWERS[t.tier + 1].name + ' (' + upgradeCost(t) + ')') : 'Build a pawn (' + TOWERS[0].cost + ')';
@@ -267,55 +274,133 @@
     sellButton.textContent = t ? 'Sell (+' + sellValue(t) + ')' : 'Sell';
     waveButton.disabled = game.active || game.over;
     waveButton.textContent = 'Send wave ' + (game.wave + 1);
-    hud.textContent = 'Wave ' + game.wave + '   Money ' + game.money + '   Lives ' + game.lives + '   Defeated ' + game.kills;
+    hud.textContent = 'Wave ' + game.wave + ', money ' + game.money + ', lives ' + game.lives + ', defeated ' + game.kills;
+  }
+
+  function text(str, x, y, size, colour, align) {
+    ctx.font = size + 'px "IM FELL English", Georgia, serif';
+    ctx.textAlign = align || 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = colour;
+    ctx.fillText(str, x, y);
+  }
+
+  function drawHud() {
+    ctx.fillStyle = '#180F30';
+    ctx.fillRect(0, 0, W, HUD);
+    ctx.fillStyle = '#E6C27A';
+    ctx.fillRect(0, HUD - 2, W, 2);
+    piece('knight', 8, 8, 32, '#F4E9D0', '#2B1A12');
+    text('Wave ' + game.wave, 46, 25, 22, '#F4E9D0');
+    ctx.beginPath();
+    ctx.arc(150, 25, 11, 0, 6.2832);
+    ctx.fillStyle = '#E6C27A';
+    ctx.fill();
+    ctx.strokeStyle = '#B8892F';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    text(String(game.money), 168, 25, 22, '#E6C27A');
+    if (logo.complete && logo.naturalWidth) ctx.drawImage(logo, 232, 9, 30, 30);
+    text(String(game.lives), 270, 25, 22, game.lives <= 5 ? '#FF8A7A' : '#F4E9D0');
+    // The upgrade ladder, with the chosen tower's piece lit.
+    var t = spot(), x = W - 5 * 92 + 6;
+    TOWERS.forEach(function (tw, i) {
+      var lit = t && t.tier === i, afford = (t ? i === t.tier + 1 : i === 0) && game.money >= tw.cost;
+      if (lit) { ctx.fillStyle = 'rgba(230,194,122,0.28)'; ctx.fillRect(x - 4, 4, 88, HUD - 10); }
+      piece(tw.name, x, 8, 30, afford || lit ? '#F4E9D0' : '#8C84A4', '#2B1A12');
+      text(String(tw.cost), x + 35, 26, 18, afford ? '#E6C27A' : '#9A93B2');
+      x += 92;
+    });
+  }
+
+  function drawBoard() {
+    for (var c = 0; c < COLS; c++) for (var r = 0; r < ROWS; r++) {
+      ctx.fillStyle = (c + r) % 2 ? '#E9D3A5' : '#B98A55';
+      ctx.fillRect(c * CELL, r * CELL, CELL, CELL);
+    }
+    // The road: one wide purple ribbon with a gold edge and a dashed centre line.
+    var pts = game.path.map(function (p) { return centre(p[0], p[1]); });
+    function trace() {
+      ctx.beginPath();
+      pts.forEach(function (p, i) { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); });
+    }
+    ctx.lineCap = 'butt';
+    ctx.lineJoin = 'miter';
+    ctx.strokeStyle = '#B8892F'; ctx.lineWidth = CELL; trace(); ctx.stroke();
+    ctx.strokeStyle = '#33244F'; ctx.lineWidth = CELL - 6; trace(); ctx.stroke();
+    ctx.strokeStyle = 'rgba(230,194,122,0.45)'; ctx.lineWidth = 3; ctx.setLineDash([10, 12]); trace(); ctx.stroke(); ctx.setLineDash([]);
+    // The way in is guarded by a black king's gate; the way out is the club you defend.
+    var a = pts[0], z = pts[pts.length - 1];
+    piece('rook', 0, a[1] - 22, 40, '#1A1020', '#E6C27A');
+    if (logo.complete && logo.naturalWidth) {
+      ctx.fillStyle = 'rgba(230,194,122,0.35)';
+      ctx.beginPath(); ctx.arc(z[0], z[1], 28, 0, 6.2832); ctx.fill();
+      ctx.drawImage(logo, z[0] - 22, z[1] - 22, 44, 44);
+    }
+  }
+
+  function drawPatterns() {
+    var t = spot(), cells = t ? pattern(TOWERS[t.tier].name, t.c, t.r) : (game.road[key(cursor.c, cursor.r)] ? [] : pattern('pawn', cursor.c, cursor.r));
+    cells.forEach(function (p) {
+      var road = game.road[key(p[0], p[1])];
+      ctx.fillStyle = road ? 'rgba(255,214,102,0.55)' : 'rgba(255,255,255,0.28)';
+      ctx.fillRect(p[0] * CELL, p[1] * CELL, CELL, CELL);
+      ctx.fillStyle = road ? '#FFD666' : 'rgba(43,26,18,0.55)';
+      ctx.beginPath(); ctx.arc(p[0] * CELL + CELL / 2, p[1] * CELL + CELL / 2, road ? 7 : 4, 0, 6.2832); ctx.fill();
+    });
+    game.towers.forEach(function (tw) {
+      if (tw.flash <= 0) return;
+      ctx.fillStyle = 'rgba(214,48,48,' + (0.5 * tw.flash / 0.18).toFixed(2) + ')';
+      pattern(TOWERS[tw.tier].name, tw.c, tw.r).forEach(function (p) { ctx.fillRect(p[0] * CELL, p[1] * CELL, CELL, CELL); });
+    });
+    ctx.strokeStyle = '#FFF3C4';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(cursor.c * CELL + 2, cursor.r * CELL + 2, CELL - 4, CELL - 4);
+  }
+
+  function drawTowers() {
+    game.towers.forEach(function (tw) {
+      var x = tw.c * CELL + CELL / 2, y = tw.r * CELL + CELL / 2;
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.beginPath(); ctx.ellipse(x, y + 20, 19, 6, 0, 0, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y, 24, 0, 6.2832);
+      ctx.fillStyle = '#2B1A12'; ctx.fill();
+      ctx.lineWidth = 4; ctx.strokeStyle = TINT[tw.tier]; ctx.stroke();
+      piece(TOWERS[tw.tier].name, x - 19, y - 21, 38, '#F4E9D0', '#2B1A12');
+    });
+  }
+
+  function drawEnemies() {
+    game.enemies.forEach(function (e) {
+      var pos = onPath(e.p), size = e.kind === 'king' ? 52 : 38, x = pos[0], y = pos[1];
+      ctx.fillStyle = 'rgba(0,0,0,0.4)';
+      ctx.beginPath(); ctx.ellipse(x, y + size / 2 - 2, size / 2.2, 6, 0, 0, 6.2832); ctx.fill();
+      piece(e.kind, x - size / 2, y - size / 2 - 2, size, e.hit > 0 ? '#FFFFFF' : '#1A1020', e.hit > 0 ? '#D63030' : '#E6C27A');
+      var top = y - size / 2 - 11;
+      ctx.fillStyle = '#000'; ctx.fillRect(x - 19, top, 38, 6);
+      ctx.fillStyle = e.hp / e.max > 0.4 ? '#58B368' : '#D6584A'; ctx.fillRect(x - 18, top + 1, 36 * Math.max(0, e.hp) / e.max, 4);
+    });
+    game.pops.forEach(function (o) {
+      var pos = onPath(o.p);
+      text(o.text, pos[0], pos[1] - 18 - (0.9 - o.t) * 30, 20, 'rgba(255,214,102,' + Math.min(1, o.t * 2).toFixed(2) + ')', 'center');
+    });
   }
 
   function draw() {
     ctx.clearRect(0, 0, W, H);
-    for (var c = 0; c < COLS; c++) for (var r = 0; r < ROWS; r++) {
-      var onRoad = game.road[key(c, r)];
-      ctx.fillStyle = onRoad ? ((c + r) % 2 ? '#3A2A5E' : '#33244F') : ((c + r) % 2 ? '#E9D3A5' : '#9A6A3A');
-      ctx.fillRect(c * CELL, r * CELL, CELL, CELL);
-    }
-    // Entrance and exit arrows on the road.
-    var a = game.path[0], z = game.path[game.path.length - 1];
-    ctx.fillStyle = '#E6C27A';
-    ctx.font = '700 22px Georgia, serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('▶', a[0] * CELL + CELL / 2, a[1] * CELL + CELL / 2);
-    ctx.fillText('⚑', z[0] * CELL + CELL / 2, z[1] * CELL + CELL / 2);
-
-    var t = spot();
-    var ghost = t ? pattern(TOWERS[t.tier].name, t.c, t.r) : (game.road[key(cursor.c, cursor.r)] ? [] : pattern('pawn', cursor.c, cursor.r));
-    tint(ghost, 'rgba(230,194,122,0.35)');
-    game.towers.forEach(function (tw) {
-      if (tw.flash > 0) tint(pattern(TOWERS[tw.tier].name, tw.c, tw.r), 'rgba(200,40,40,' + (0.55 * tw.flash / 0.18).toFixed(2) + ')');
-    });
-    ctx.strokeStyle = '#E6C27A';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(cursor.c * CELL + 2, cursor.r * CELL + 2, CELL - 4, CELL - 4);
-
-    game.towers.forEach(function (tw) {
-      piece(TOWERS[tw.tier].name, tw.c * CELL + 6, tw.r * CELL + 6, CELL - 12, '#F4E9D0', '#2B1A12');
-    });
-    game.enemies.forEach(function (e) {
-      var i = Math.min(game.path.length - 2, Math.floor(e.p)), f = Math.min(1, e.p - i);
-      var p = centre(game.path[i][0], game.path[i][1]), q = centre(game.path[i + 1][0], game.path[i + 1][1]);
-      var x = p[0] + (q[0] - p[0]) * f, y = p[1] + (q[1] - p[1]) * f, size = e.kind === 'king' ? CELL - 4 : CELL - 14;
-      piece(e.kind, x - size / 2, y - size / 2 - 2, size, '#1A1020', '#E6C27A');
-      ctx.fillStyle = '#000';
-      ctx.fillRect(x - 18, y - size / 2 - 8, 36, 5);
-      ctx.fillStyle = '#C94B3B';
-      ctx.fillRect(x - 18, y - size / 2 - 8, 36 * Math.max(0, e.hp) / e.max, 5);
-    });
+    ctx.save();
+    ctx.translate(0, HUD);
+    drawBoard();
+    drawPatterns();
+    drawTowers();
+    drawEnemies();
     if (game.over) {
-      ctx.fillStyle = 'rgba(24,15,48,0.7)';
-      ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = '#F4E9D0';
-      ctx.font = '36px "IM FELL English", Georgia, serif';
-      ctx.fillText('Checkmate. You reached wave ' + game.wave + '.', W / 2, H / 2);
+      ctx.fillStyle = 'rgba(24,15,48,0.72)';
+      ctx.fillRect(0, 0, W, H - HUD);
+      text('Checkmate. You reached wave ' + game.wave + '.', W / 2, (H - HUD) / 2, 38, '#F4E9D0', 'center');
     }
+    ctx.restore();
+    drawHud();
     describe();
   }
 
@@ -345,7 +430,7 @@
 
   canvas.addEventListener('pointerdown', function (event) {
     var box = canvas.getBoundingClientRect();
-    cursor = { c: Math.floor((event.clientX - box.left) / box.width * COLS), r: Math.floor((event.clientY - box.top) / box.height * ROWS) };
+    cursor = { c: Math.floor((event.clientX - box.left) / box.width * COLS), r: Math.floor(((event.clientY - box.top) / box.height * H - HUD) / CELL) };
     cursor.c = Math.max(0, Math.min(COLS - 1, cursor.c));
     cursor.r = Math.max(0, Math.min(ROWS - 1, cursor.r));
     canvas.focus();

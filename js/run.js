@@ -10,7 +10,7 @@
     { name: 'rook', size: 50, fit: 0.7, lift: 0 },
     { name: 'queen', size: 62, fit: 0.65, lift: 0 },
     { name: 'king', size: 70, fit: 0.6, lift: 0 },
-    { name: 'bishop', size: 44, fit: 0.5, lift: 56, flies: true }
+    { name: 'bishop', size: 48, fit: 0.9, lift: 56, flies: true }
   ];
 
   function pick(kinds, score) {
@@ -40,8 +40,13 @@
   function spawn(g) {
     var kind = pick(KINDS, g.distance / 10), w = kind.size * kind.fit;
     var x = W + 40;
-    g.obstacles.push({ kind: kind.name, size: kind.size, x: x, w: w, h: kind.size * 0.85,
-      y: GROUND - kind.lift - kind.size * 0.92, flies: !!kind.flies });
+    // hx, hy, hw, hh: the part that hurts, relative to the drawn square. Pieces stand with their feet on the ground.
+    // The bishop is a rocket lying on its side, so its body is a wide, low box that also flies a little faster.
+    var rocket = !!kind.flies;
+    g.obstacles.push({ kind: kind.name, size: kind.size, x: x, flies: rocket, rush: rocket ? 0.35 : 0,
+      y: GROUND - kind.lift - (rocket ? kind.size * 0.75 : kind.size),
+      hx: rocket ? kind.size * 0.05 : (kind.size - w) / 2, hy: rocket ? kind.size * 0.25 : kind.size * 0.1,
+      hw: rocket ? kind.size * 0.9 : w, hh: rocket ? kind.size * 0.5 : kind.size * 0.85 });
     // A short row of coins halfway through the gap before the next obstacle.
     var gap = g.speed * 0.95 + 150 + Math.random() * 160;
     if (Math.random() < 0.65) {
@@ -65,7 +70,7 @@
     g.distance += move;
     g.until -= move;
     if (g.until <= 0) spawn(g);
-    g.obstacles.forEach(function (o) { o.x -= move; });
+    g.obstacles.forEach(function (o) { o.x -= move * (1 + o.rush); });
     g.pickups.forEach(function (c) { c.x -= move; });
     g.obstacles = g.obstacles.filter(function (o) { return o.x + o.size > 0; });
     g.pickups = g.pickups.filter(function (c) { return c.x > -COIN && !c.taken; });
@@ -75,7 +80,7 @@
     });
     for (var i = 0; i < g.obstacles.length; i++) {
       var o = g.obstacles[i];
-      if (hits(me, { x: o.x + (o.size - o.w) / 2, y: o.y + o.size * 0.05, w: o.w, h: o.h })) g.over = true;
+      if (hits(me, { x: o.x + o.hx, y: o.y + o.hy, w: o.hw, h: o.hh })) g.over = true;
     }
   }
 
@@ -116,6 +121,29 @@
     ctx.restore();
   }
 
+  // The bishop lies on its side with its mitre pointing at the knight, and a flame behind it.
+  function rocket(o) {
+    var cx = o.x + o.size / 2, cy = o.y + o.size / 2, flick = 6 * Math.sin(game.time * 40);
+    ctx.fillStyle = '#E8833A';
+    ctx.beginPath();
+    ctx.moveTo(o.x + o.size * 0.88, cy - 7);
+    ctx.lineTo(o.x + o.size * 1.15 + flick, cy);
+    ctx.lineTo(o.x + o.size * 0.88, cy + 7);
+    ctx.fill();
+    ctx.fillStyle = '#F6D36B';
+    ctx.beginPath();
+    ctx.moveTo(o.x + o.size * 0.88, cy - 3.5);
+    ctx.lineTo(o.x + o.size * 1.02 + flick / 2, cy);
+    ctx.lineTo(o.x + o.size * 0.88, cy + 3.5);
+    ctx.fill();
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(-Math.PI / 2);
+    ctx.translate(-cx, -cy);
+    piece('bishop', o.x, o.y, o.size, false, '#F4E9D0');
+    ctx.restore();
+  }
+
   function draw() {
     ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = '#241745';
@@ -123,10 +151,10 @@
     ctx.fillStyle = '#4B3A7A';
     for (var i = 0; i < W / 40 + 2; i++) {
       var shift = (game.distance * 0.5) % 80;
-      if (i % 2 === 0) ctx.fillRect(i * 40 - shift, GROUND + 4, 40, 36);
+      if (i % 2 === 0) ctx.fillRect(i * 40 - shift, GROUND + 6, 40, 34);
     }
     ctx.fillStyle = '#E6C27A';
-    ctx.fillRect(0, GROUND + 2, W, 2);
+    ctx.fillRect(0, GROUND, W, 3);
     game.pickups.forEach(function (c) {
       ctx.beginPath();
       ctx.arc(c.x, c.y, COIN, 0, 6.2832);
@@ -137,9 +165,9 @@
       ctx.stroke();
     });
     game.obstacles.forEach(function (o) {
-      piece(o.kind, o.x, o.y, o.size, false, '#F4E9D0');
+      if (o.flies) rocket(o); else piece(o.kind, o.x, o.y, o.size, false, '#F4E9D0');
     });
-    var y = GROUND - game.y - KNIGHT.size + 2;
+    var y = GROUND - game.y - KNIGHT.size;
     piece('knight', KNIGHT.x, y, KNIGHT.size, true, game.over ? '#9A4F17' : '#E6C27A');
     ctx.fillStyle = '#F4E9D0';
     ctx.font = '20px "IM FELL English", Georgia, serif';

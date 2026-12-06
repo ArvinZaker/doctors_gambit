@@ -444,7 +444,7 @@
     var walls = art.mesh((2 * grid * (grid + 1) + 2) * 6 * 36);
     var doors = new Uint8Array(cells), parent = new Int16Array(cells), distance = new Uint8Array(cells);
     var stack = [], choices = [], path = [], statues = [], edges = [], geometry = [];
-    var segment, phase, yaw, turn, x, z, wait, waypoint;
+    var segment, phase, yaw, turn, x, z, wait, waypoint, settle = 0;
 
     for (var i = 0; i < cells; i++) {
       var col = i % grid, row = Math.floor(i / grid);
@@ -552,7 +552,7 @@
         }
       }
 
-      segment = phase = yaw = wait = 0;
+      segment = phase = yaw = wait = settle = 0;
       x = centerX(0); z = centerZ(0);
       face();
       yaw = turn; turn = 0;
@@ -563,8 +563,10 @@
       var heading = yaw, bob = 0;
       if (wait > 0) {
         wait -= dt;
+        settle = Math.min(1, settle + dt / 0.4);
         if (wait <= 0 && segment === path.length - 1) { reset(); heading = yaw; }
       } else {
+        settle = Math.max(0, settle - dt / 0.4);
         phase += dt;
         var turning = Math.abs(turn) * 0.25;
         if (phase < turning) {
@@ -587,7 +589,12 @@
           }
         }
       }
-      art.begin(x, 1.04 + bob, z, Math.cos(heading), -0.085, Math.sin(heading), 1.38);
+      // At a pause, step back and lower the eye so the piece ahead sits in the middle of the view.
+      var ease = settle * settle * (3 - 2 * settle), back = 0.75 * ease, eye = 1.04 + bob - 0.24 * ease;
+      var aim = segment === path.length - 1 ? 0.58 : 0.28;
+      var tilt = -0.085 * (1 - ease) + ease * (aim - eye) / (0.83 + back);
+      art.begin(x - Math.cos(heading) * back, eye, z - Math.sin(heading) * back,
+        Math.cos(heading), tilt, Math.sin(heading), 1.38);
       art.scene(walls, 1);
       for (var i = 0; i < statues.length; i++) {
         var p = statues[i];

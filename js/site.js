@@ -86,7 +86,22 @@
     });
   }
 
+  // Every subheading is a link to its own section, so it can be copied and shared.
+  function sectionLinks() {
+    Array.from(document.querySelectorAll('main h2, main h3')).forEach(function (heading) {
+      // An event's link is its whole entry; a name in the team list is not a section.
+      var target = heading.closest('.event-entry') || heading;
+      if (!target.id || heading.querySelector('a')) return;
+      var link = document.createElement('a');
+      link.className = 'section-link';
+      link.href = '#' + target.id;
+      while (heading.firstChild) link.appendChild(heading.firstChild);
+      heading.appendChild(link);
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
+    sectionLinks();
     var bar = document.querySelector('.site-nav');
     if (!bar) return;
     var sound = toggle(bar), theme = toggle(bar);

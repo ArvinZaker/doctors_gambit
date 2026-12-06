@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Doctor's Gambit events</title>
+    <link>https://arvinzaker.github.io/doctors_gambit/events.html</link>
+    <atom:link href="https://arvinzaker.github.io/doctors_gambit/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>Chess gatherings from Doctor's Gambit.</description>
+    <language>en-ca</language>
+    <!-- Newest event first. One item per entry in events.html. -->
+    <item>
+      <title>The first gathering: Friday, December 4, 2026</title>
+      <link>https://arvinzaker.github.io/doctors_gambit/events.html#first-gathering</link>
+      <guid isPermaLink="true">https://arvinzaker.github.io/doctors_gambit/events.html#first-gathering</guid>
+      <description>Friday, December 4, 2026, 12 to 1 p.m., LSC East Atrium. Drop by after the MED 421 final for a casual game, cookies, and coffee.</description>
+    </item>
+  </channel>
+</rss>

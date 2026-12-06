@@ -480,3 +480,10 @@ footer{padding:0 var(--s3) var(--s4);background:var(--leather-deep)}
 .drop-hand{display:flex;align-items:center;justify-content:center;gap:var(--s1);color:var(--pale-gold)}
 .drop-art{position:relative;flex:0 0 4rem;height:4rem;background:var(--parchment)}
 .drop-score{margin:var(--s1) 0 0;color:var(--pale-gold);text-align:center}
+/* subheadings link to themselves */
+main h2[id],main h3[id],.event-entry{scroll-margin-top:var(--s4)}
+.section-link,.section-link:hover{color:inherit;text-decoration:none}
+.section-link::after{content:"#";margin-left:.35em;font-size:.7em;opacity:.35}
+.section-link:hover::after,.section-link:focus-visible::after{opacity:1}
+.feed-link{text-align:center}
+.events-page .scroll-sheet .feed-link a{color:var(--ink)}

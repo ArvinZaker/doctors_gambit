@@ -179,7 +179,7 @@
     picker.querySelector('[aria-pressed="true"]').setAttribute('aria-pressed', 'false');
     button.setAttribute('aria-pressed', 'true');
     guide.textContent = pieces[selection].guide;
-    document.getElementById('play').textContent = 'Where can a ' + selection + ' go?';
+    (document.querySelector('#play a') || document.getElementById('play')).textContent = 'Where can a ' + selection + ' go?';
     if (game) startGame();
     else resetPractice();
   });

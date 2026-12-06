@@ -5,13 +5,14 @@ Six static pages for the Doctor's Gambit chess community. The site uses plain HT
 ## Files
 - `index.html`: home page and chess practice board.
 - `events.html`: scrollable list of gatherings.
+- `feed.xml`: RSS feed of the events, written by hand. When you add an event to `events.html`, add an `<item>` at the top of the feed with the same `#id`.
 - `about.html`: club team.
 - `timer.html`: touch chess clock for over the board games, script in `js/clock.js`. Portrait puts one player at each end of the screen; landscape puts them left and right.
 - `learn.html`: chess practice in five sections, in learning order: pieces (type into the plate boxes), good moves and castling, checkmates, forks and skewers, and openings (against the computer's book replies, each with a lesson video). The last three have Easy, Medium and Hard. `js/quiz.js` builds every section from one component. `js/quiz-data.js` and `assets/plate-*.svg` are written by `doctor-gambit/anki/export_quiz.py` in the marketing repo, so edit the data there.
 - `fun.html`: the piece drop game (`js/drop.js`) and the chess screensavers. `js/saver.js` is the one screensaver player; `js/savers-2d.js` and `js/savers-3d.js` only draw.
 - `js/pieces.js`: the piece outlines shared by the Learn and Fun boards.
 - `js/mesh.js`: the 3D pieces for the screensavers (tunakron, CC0). `assets/pieces3d/`: renders of A Beautiful Game (CC BY 4.0). `assets/textures/`: starfield materials, 320 px copies of Poly Haven diffuse maps (CC0): marble_01, dark_wood, rosewood_veneer1, rusty_metal_02, mossy_rock, lichen_rock, denim_fabric, red_brick.
-- `js/site.js`: on every page, the brown light theme and purple dark theme switch, and the sounds with their mute switch.
+- `js/site.js`: on every page, the brown light theme and purple dark theme switch, the sounds with their mute switch, and the self-links on subheadings. A new `h2` or `h3` needs an `id` to get a link.
 - `js/board.js`: the one board engine for the home page and the quiz (selecting, legal-move marks, piece slides, move arrows, captures, check and checkmate, keyboard). A page only passes it rules: `DGBoard.chess(...)` for real chess, or its own object as in `js/main.js`.
 - `vendor/`: chess.js (rules), with its licence.
 - `css/style.css`: the whole design. Colours, fonts and spacing are CSS variables at the top (`:root`).

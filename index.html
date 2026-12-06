@@ -16,8 +16,9 @@
   <meta property="og:image" content="https://arvinzaker.github.io/doctors_gambit/assets/dg-instagram-1080.png">
   <meta property="og:image:alt" content="Doctor's Gambit logo: a chessboard with the letters D and G and a knight and bishop">
   <meta name="twitter:card" content="summary">
-  <link rel="stylesheet" href="css/style.css?v=25">
-  <script src="js/site.js?v=1"></script>
+  <link rel="alternate" type="application/rss+xml" title="Doctor's Gambit events" href="feed.xml">
+  <link rel="stylesheet" href="css/style.css?v=27">
+  <script src="js/site.js?v=2"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to main content</a>
@@ -53,9 +54,9 @@
       <p class="label">Activities</p>
       <h2 id="do">What we do</h2>
       <ul class="cards">
-        <li><h3>Monthly chess nights</h3><p>A relaxed evening of games and conversation.</p></li>
-        <li><h3>A friendly tournament</h3><p>Competitive if you like, casual if you do not.</p></li>
-        <li><h3>An online option</h3><p>For students at distributed sites.</p></li>
+        <li><h3 id="chess-nights">Monthly chess nights</h3><p>A relaxed evening of games and conversation.</p></li>
+        <li><h3 id="tournament">A friendly tournament</h3><p>Competitive if you like, casual if you do not.</p></li>
+        <li><h3 id="online">An online option</h3><p>For students at distributed sites.</p></li>
       </ul>
     </section>
 
@@ -115,7 +116,7 @@
       <button class="button" type="button" id="puzzle-retry" hidden>Try again</button>
       <p class="hint" id="board-hint">Select a dotted square to move. Use arrow keys to browse and Enter or Space to move.</p>
       <div class="practice">
-        <h3>Want more practice?</h3>
+        <h3 id="more-practice">Want more practice?</h3>
         <p>Try a few puzzles for fun on <a href="https://www.chess.com/puzzles">Chess.com</a> or <a href="https://lichess.org/training">Lichess</a>.</p>
       </div>
     </section>
@@ -129,7 +130,7 @@
   </footer>
 
   <script src="js/board.js?v=7" defer></script>
-  <script src="js/main.js?v=8" defer></script>
+  <script src="js/main.js?v=9" defer></script>
   <!-- Piece outlines from the bundled Noto Sans Symbols 2 font (SIL OFL). -->
   <svg class="piece-artwork" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="piece-knight" viewBox="10.000 21.650 80 80">

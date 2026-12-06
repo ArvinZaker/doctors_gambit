@@ -15,7 +15,7 @@
   <meta property="og:url" content="https://arvinzaker.github.io/doctors_gambit/fun.html">
   <meta property="og:image" content="https://arvinzaker.github.io/doctors_gambit/assets/dg-instagram-1080.png">
   <link rel="alternate" type="application/rss+xml" title="Doctor's Gambit events" href="feed.xml">
-  <link rel="stylesheet" href="css/style.css?v=29">
+  <link rel="stylesheet" href="css/style.css?v=31">
   <script src="js/site.js?v=2"></script>
 </head>
 <body>
@@ -46,10 +46,38 @@
       <canvas class="run-canvas" tabindex="0" aria-label="Knight run game. Press space to start and to jump."></canvas>
       <p class="run-readout" aria-live="off"></p>
     </section>
+    <section class="practice-section" id="savers" aria-labelledby="savers-title">
+      <h2 id="savers-title">Screensavers</h2>
+      <p class="hint">Pick one to fill the screen. Scroll or press + and - to change the speed. Tap or press another key to come back.</p>
+      <div class="saver-list"></div>
+      <div class="saver-downloads">
+        <h3 id="saver-downloads">Take them with you</h3>
+        <p>One file holds every screensaver and works without internet. Download it with the launcher for your computer, keep both in the same folder, and run the launcher. It opens a random screensaver full screen; press any key to close it.</p>
+        <p><a href="downloads/doctors-gambit-screensavers.html" download>doctors-gambit-screensavers.html</a> (about 0.8 MB, opens in any browser)</p>
+        <div class="download-grid">
+          <div>
+            <h4>Windows</h4>
+            <p><a href="downloads/start-screensaver-windows.bat" download>start-screensaver-windows.bat</a></p>
+            <p>Double-click it. It needs Microsoft Edge, which comes with Windows.</p>
+          </div>
+          <div>
+            <h4>macOS</h4>
+            <p><a href="downloads/start-screensaver-macos.command" download>start-screensaver-macos.command</a></p>
+            <p>In Terminal, run <code>bash start-screensaver-macos.command</code>. It uses Chrome or Edge if installed, otherwise your default browser.</p>
+          </div>
+          <div>
+            <h4>Linux</h4>
+            <p><a href="downloads/start-screensaver-linux.sh" download>start-screensaver-linux.sh</a></p>
+            <p>In a terminal, run <code>sh start-screensaver-linux.sh</code>. It uses Chromium, Chrome, Edge or Firefox.</p>
+          </div>
+        </div>
+        <p class="hint">These start a screensaver on demand. They are not set up as your computer's own idle screensaver, which needs a native app.</p>
+      </div>
+    </section>
     <section class="practice-section" id="dice-chess" aria-labelledby="dice-title">
       <h2 id="dice-title">Dice chess</h2>
       <details class="rules-scroll">
-        <summary>Open the rules</summary>
+        <summary><img class="scroll-roll" src="assets/scroll-top.webp" width="588" height="66" alt=""><span>Unroll the rules</span></summary>
         <div class="scroll-sheet">
           <p>Each side has one king and fifteen pawns on the usual two ranks. A d20 decides what a pawn can do. A pawn that reaches the far rank stays a pawn. Captures, check and checkmate work as in chess.</p>
 
@@ -65,9 +93,19 @@
             </tbody>
           </table>
 
-          <h3>Two ways to play</h3>
-          <p><strong>Set the pieces first.</strong> Before the game, roll once for every pawn. The result is that pawn's piece for the whole game. After that, play as in chess.</p>
-          <p><strong>Risk it every turn.</strong> Every pawn stays a pawn. On your turn, pick a pawn, then roll. It moves as the piece you rolled for that move only, then goes back to being a pawn. If the rolled piece has no legal move, you lose the turn. That is the risk.</p>
+          <h3 id="two-ways">Two ways to play</h3>
+          <div class="ways">
+            <div class="way">
+              <p class="way-number">I</p>
+              <h4>Set the pieces first</h4>
+              <p>Before the game, roll once for every pawn. The result is that pawn's piece for the whole game. After that, play as in chess.</p>
+            </div>
+            <div class="way">
+              <p class="way-number">II</p>
+              <h4>Risk it every turn</h4>
+              <p>Every pawn stays a pawn. On your turn, pick a pawn, then roll. It moves as the piece you rolled for that move only, then goes back to being a pawn. If the rolled piece has no legal move, you lose the turn. That is the risk.</p>
+            </div>
+          </div>
           <p>The king always moves as a king and never rolls. When you are in check you may move the king without rolling, or roll with a pawn to block or capture the checker.</p>
 
           <h3>Where the odds come from</h3>
@@ -86,12 +124,29 @@
           <p>Knight and bishop have the same points, so each would get 16.9%. The table gives the knight a little more (20%) and the bishop a little less (15%), because a d20 has whole slots only and the bishop is the better piece to hold.</p>
           <p>The average roll is worth 2.5 points: 0.50 &times; 1 + 0.20 &times; 3 + 0.15 &times; 3 + 0.10 &times; 5 + 0.05 &times; 9. The chance of at least one queen in 10 rolls is 1 &minus; 0.95<sup>10</sup>, about 40%.</p>
         </div>
+        <img class="scroll-roll scroll-roll-bottom" src="assets/scroll-bottom.webp" width="588" height="65" alt="">
       </details>
-    </section>
-    <section class="practice-section" id="savers" aria-labelledby="savers-title">
-      <h2 id="savers-title">Screensavers</h2>
-      <p class="hint">Pick one to fill the screen. Scroll or press + and - to change the speed. Tap or press another key to come back.</p>
-      <div class="saver-list"></div>
+      <h3 id="dice-sample">Sample player</h3>
+      <div class="dice-player" id="dice-player">
+        <div class="dice-modes" role="group" aria-label="Way to play">
+          <button type="button" data-mode="set" aria-pressed="true">I. Set the pieces</button>
+          <button type="button" data-mode="risk" aria-pressed="false">II. Risk it</button>
+        </div>
+        <div class="dice-table">
+          <div class="dice-die" aria-hidden="true"><svg viewBox="0 0 100 100"><polygon points="50,4 93,28 93,72 50,96 7,72 7,28"/><polygon class="dice-facet" points="50,4 93,28 50,40 7,28"/><polygon class="dice-facet" points="7,72 50,60 93,72 50,96"/></svg><output>20</output></div>
+          <div class="dice-board" role="group" aria-label="Board"></div>
+        </div>
+        <p class="dice-say" role="status" aria-live="polite">Roll once for each of your fifteen pawns. The king stays on e1.</p>
+        <div class="dice-buttons">
+          <button type="button" class="dice-roll">Roll the army (15 rolls)</button>
+          <button type="button" class="dice-reset">Clear the tally</button>
+        </div>
+        <table class="dice-tally">
+          <caption>Rolls so far: <span class="dice-total">0 rolls</span>. The more you roll, the closer you get to the table.</caption>
+          <thead><tr><th scope="col">Piece</th><th scope="col">Rolled</th><th scope="col">Seen</th><th scope="col">Table</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
     </section>
   </main>
 
@@ -103,6 +158,7 @@
   <script src="js/board.js?v=7" defer></script>
   <script src="js/drop.js?v=2" defer></script>
   <script src="js/run.js?v=1" defer></script>
+  <script src="js/dice.js?v=1" defer></script>
   <script src="js/saver.js?v=2" defer></script>
   <script src="js/mesh.js?v=1" defer></script>
   <script src="js/savers-2d.js?v=2" defer></script>

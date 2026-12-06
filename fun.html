@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Fun | Doctor's Gambit</title>
-  <meta name="description" content="Drop a black piece to take as much of the White army as you can, and watch chess screensavers.">
+  <meta name="description" content="Drop a black piece to take as much of the White army as you can, and watch chess screensavers, or read the rules of dice chess.">
   <meta name="theme-color" content="#4A2A1B">
   <meta name="color-scheme" content="dark">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/dg-square-32.png">
   <link rel="apple-touch-icon" href="assets/dg-square-180.png">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Fun | Doctor's Gambit">
-  <meta property="og:description" content="Drop a black piece to take as much of the White army as you can, and watch chess screensavers.">
+  <meta property="og:description" content="Drop a black piece to take as much of the White army as you can, and watch chess screensavers, or read the rules of dice chess.">
   <meta property="og:url" content="https://arvinzaker.github.io/doctors_gambit/fun.html">
   <meta property="og:image" content="https://arvinzaker.github.io/doctors_gambit/assets/dg-instagram-1080.png">
   <link rel="alternate" type="application/rss+xml" title="Doctor's Gambit events" href="feed.xml">
-  <link rel="stylesheet" href="css/style.css?v=27">
+  <link rel="stylesheet" href="css/style.css?v=28">
   <script src="js/site.js?v=2"></script>
 </head>
 <body>
@@ -39,6 +39,48 @@
     <noscript><p>The game and the screensavers need JavaScript.</p></noscript>
     <section class="practice-section" id="drop" aria-labelledby="drop-title">
       <h2 id="drop-title">Piece drop</h2>
+    </section>
+    <section class="practice-section" id="dice-chess" aria-labelledby="dice-title">
+      <h2 id="dice-title">Dice chess</h2>
+      <details class="rules-scroll">
+        <summary>Open the rules</summary>
+        <div class="scroll-sheet">
+          <p>Each side has one king and fifteen pawns on the usual two ranks. A d20 decides what a pawn can do. A pawn that reaches the far rank stays a pawn. Captures, check and checkmate work as in chess.</p>
+
+          <h3>The d20 table</h3>
+          <table>
+            <thead><tr><th scope="col">Roll</th><th scope="col">Piece</th><th scope="col">Chance</th></tr></thead>
+            <tbody>
+              <tr><td>1 to 10</td><td>Pawn</td><td>50%</td></tr>
+              <tr><td>11 to 14</td><td>Knight</td><td>20%</td></tr>
+              <tr><td>15 to 17</td><td>Bishop</td><td>15%</td></tr>
+              <tr><td>18 to 19</td><td>Rook</td><td>10%</td></tr>
+              <tr><td>20</td><td>Queen</td><td>5%</td></tr>
+            </tbody>
+          </table>
+
+          <h3>Two ways to play</h3>
+          <p><strong>Set the pieces first.</strong> Before the game, roll once for every pawn. The result is that pawn's piece for the whole game. After that, play as in chess.</p>
+          <p><strong>Risk it every turn.</strong> Every pawn stays a pawn. On your turn, pick a pawn, then roll. It moves as the piece you rolled for that move only, then goes back to being a pawn. If the rolled piece has no legal move, you lose the turn. That is the risk.</p>
+          <p>The king always moves as a king and never rolls. When you are in check you may move the king without rolling, or roll with a pawn to block or capture the checker.</p>
+
+          <h3>Where the odds come from</h3>
+          <p>A piece worth more points should come up less often. Give each piece a weight of 1 divided by its points, add the weights, and divide each weight by the total.</p>
+          <table>
+            <thead><tr><th scope="col">Piece</th><th scope="col">Points</th><th scope="col">Weight</th><th scope="col">Share</th><th scope="col">On the d20</th></tr></thead>
+            <tbody>
+              <tr><td>Pawn</td><td>1</td><td>1.000</td><td>50.6%</td><td>50%</td></tr>
+              <tr><td>Knight</td><td>3</td><td>0.333</td><td>16.9%</td><td>20%</td></tr>
+              <tr><td>Bishop</td><td>3</td><td>0.333</td><td>16.9%</td><td>15%</td></tr>
+              <tr><td>Rook</td><td>5</td><td>0.200</td><td>10.1%</td><td>10%</td></tr>
+              <tr><td>Queen</td><td>9</td><td>0.111</td><td>5.6%</td><td>5%</td></tr>
+            </tbody>
+            <tfoot><tr><th scope="row" colspan="2">Total</th><td>1.978</td><td>100%</td><td>100%</td></tr></tfoot>
+          </table>
+          <p>Knight and bishop have the same points, so each would get 16.9%. The table gives the knight a little more (20%) and the bishop a little less (15%), because a d20 has whole slots only and the bishop is the better piece to hold.</p>
+          <p>The average roll is worth 2.5 points: 0.50 &times; 1 + 0.20 &times; 3 + 0.15 &times; 3 + 0.10 &times; 5 + 0.05 &times; 9. The chance of at least one queen in 10 rolls is 1 &minus; 0.95<sup>10</sup>, about 40%.</p>
+        </div>
+      </details>
     </section>
     <section class="practice-section" id="savers" aria-labelledby="savers-title">
       <h2 id="savers-title">Screensavers</h2>

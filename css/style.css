@@ -487,3 +487,17 @@ main h2[id],main h3[id],.event-entry{scroll-margin-top:var(--s4)}
 .section-link:hover::after,.section-link:focus-visible::after{opacity:1}
 .feed-link{text-align:center}
 .events-page .scroll-sheet .feed-link a{color:var(--ink)}
+
+/* dice chess rules */
+.rules-scroll{max-width:var(--measure);margin:var(--s2) auto 0;--scroll-edge:#b48349;--scroll-shadow:#67402a;--parchment-tile-height:auto;--font-manuscript:var(--font-body)}
+.rules-scroll summary{display:inline-block;cursor:pointer;padding:var(--s1) var(--s3);border:2px solid var(--pale-gold);border-radius:4px;color:var(--pale-gold);font-family:var(--font-heading);font-size:1.25rem;list-style:none}
+.rules-scroll summary::-webkit-details-marker{display:none}
+.rules-scroll summary:hover{color:var(--text);border-color:var(--text)}
+.rules-scroll[open] summary{margin-bottom:var(--s3)}
+.rules-scroll[open] summary::after{content:" (close)"}
+.rules-scroll .scroll-sheet{margin:0;padding-block:var(--s3);font-size:1.2rem}
+.rules-scroll .scroll-sheet h3{font-family:var(--font-wordmark);font-weight:700;margin:var(--s3) 0 var(--s1);font-size:1.5rem}
+.rules-scroll .scroll-sheet p{margin:0 0 var(--s2)}
+.rules-scroll table{width:100%;border-collapse:collapse;margin:var(--s1) 0 var(--s2);font-size:1.1rem}
+.rules-scroll th,.rules-scroll td{padding:4px var(--s1);border-bottom:1px solid var(--scroll-edge);text-align:left}
+.rules-scroll tfoot th,.rules-scroll tfoot td{border-top:3px double var(--scroll-edge);border-bottom:0;font-weight:700}

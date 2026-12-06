@@ -501,3 +501,7 @@ main h2[id],main h3[id],.event-entry{scroll-margin-top:var(--s4)}
 .rules-scroll table{width:100%;border-collapse:collapse;margin:var(--s1) 0 var(--s2);font-size:1.1rem}
 .rules-scroll th,.rules-scroll td{padding:4px var(--s1);border-bottom:1px solid var(--scroll-edge);text-align:left}
 .rules-scroll tfoot th,.rules-scroll tfoot td{border-top:3px double var(--scroll-edge);border-bottom:0;font-weight:700}
+
+/* knight run */
+.run-canvas{display:block;width:100%;max-width:50rem;aspect-ratio:10/3;margin:var(--s2) auto 0;border:3px solid var(--copper);background:var(--leather-deep);cursor:pointer;touch-action:manipulation}
+.run-readout{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Fun | Doctor's Gambit</title>
-  <meta name="description" content="Drop a black piece to take as much of the White army as you can, and watch chess screensavers, or read the rules of dice chess.">
+  <meta name="description" content="Drop a black piece to take as much of the White army as you can, and watch chess screensavers, jump a knight over chess pieces, or read the rules of dice chess.">
   <meta name="theme-color" content="#4A2A1B">
   <meta name="color-scheme" content="dark">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/dg-square-32.png">
   <link rel="apple-touch-icon" href="assets/dg-square-180.png">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Fun | Doctor's Gambit">
-  <meta property="og:description" content="Drop a black piece to take as much of the White army as you can, and watch chess screensavers, or read the rules of dice chess.">
+  <meta property="og:description" content="Drop a black piece to take as much of the White army as you can, and watch chess screensavers, jump a knight over chess pieces, or read the rules of dice chess.">
   <meta property="og:url" content="https://arvinzaker.github.io/doctors_gambit/fun.html">
   <meta property="og:image" content="https://arvinzaker.github.io/doctors_gambit/assets/dg-instagram-1080.png">
   <link rel="alternate" type="application/rss+xml" title="Doctor's Gambit events" href="feed.xml">
-  <link rel="stylesheet" href="css/style.css?v=28">
+  <link rel="stylesheet" href="css/style.css?v=29">
   <script src="js/site.js?v=2"></script>
 </head>
 <body>
@@ -39,6 +39,12 @@
     <noscript><p>The game and the screensavers need JavaScript.</p></noscript>
     <section class="practice-section" id="drop" aria-labelledby="drop-title">
       <h2 id="drop-title">Piece drop</h2>
+    </section>
+    <section class="practice-section" id="run" aria-labelledby="run-title">
+      <h2 id="run-title">Knight run</h2>
+      <p class="hint">Press space, the up arrow or tap to jump. Take the coins. Jump the pieces, but stay low under the bishop.</p>
+      <canvas class="run-canvas" tabindex="0" aria-label="Knight run game. Press space to start and to jump."></canvas>
+      <p class="run-readout" aria-live="off"></p>
     </section>
     <section class="practice-section" id="dice-chess" aria-labelledby="dice-title">
       <h2 id="dice-title">Dice chess</h2>
@@ -96,6 +102,7 @@
   <script src="vendor/chess/chess.js?v=1" defer></script>
   <script src="js/board.js?v=7" defer></script>
   <script src="js/drop.js?v=2" defer></script>
+  <script src="js/run.js?v=1" defer></script>
   <script src="js/saver.js?v=2" defer></script>
   <script src="js/mesh.js?v=1" defer></script>
   <script src="js/savers-2d.js?v=2" defer></script>

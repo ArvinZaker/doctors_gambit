@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Fun | Doctor's Gambit</title>
-  <meta name="description" content="Drop a black piece to take as much of the White army as you can, and watch chess screensavers, jump a knight over chess pieces, defend the road with chess pieces, or read the rules of dice chess.">
+  <meta name="description" content="Drop a black piece to take as much of the White army as you can, and watch twelve chess screensavers, jump a knight over chess pieces, defend the road with chess pieces, or read the rules of dice chess.">
   <meta name="theme-color" content="#4A2A1B">
   <meta name="color-scheme" content="dark">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/dg-square-32.png">
   <link rel="apple-touch-icon" href="assets/dg-square-180.png">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Fun | Doctor's Gambit">
-  <meta property="og:description" content="Drop a black piece to take as much of the White army as you can, and watch chess screensavers, jump a knight over chess pieces, defend the road with chess pieces, or read the rules of dice chess.">
+  <meta property="og:description" content="Drop a black piece to take as much of the White army as you can, and watch twelve chess screensavers, jump a knight over chess pieces, defend the road with chess pieces, or read the rules of dice chess.">
   <meta property="og:url" content="https://arvinzaker.github.io/doctors_gambit/fun.html">
   <meta property="og:image" content="https://arvinzaker.github.io/doctors_gambit/assets/dg-instagram-1080.png">
   <link rel="alternate" type="application/rss+xml" title="Doctor's Gambit events" href="feed.xml">
-  <link rel="stylesheet" href="css/style.css?v=35">
+  <link rel="stylesheet" href="css/style.css?v=37">
   <script src="js/site.js?v=2"></script>
 </head>
 <body>
@@ -48,16 +48,17 @@
     </section>
     <section class="practice-section" id="defense" aria-labelledby="defense-title">
       <h2 id="defense-title">Tower defense</h2>
-      <p class="hint">Black pieces march down the road. Build white pieces on the board squares and upgrade them: pawn, knight, bishop, rook, queen. Each one hits the squares it attacks in chess. Click a square, or use the arrow keys, Enter to build or upgrade, S to sell and N for the next wave.</p>
+      <p class="hint">Black pieces march down the road. Build white pieces on the board squares and upgrade them: pawn, knight, bishop, rook, queen. Each one hits the squares it attacks in chess. Drag the pawn onto a board square to build it, then click a piece to upgrade or sell it. Keys: arrows, Enter, S and N.</p>
       <p class="td-hud" aria-live="off"></p>
       <canvas class="td-canvas" tabindex="0" aria-label="Tower defense board. Arrow keys move, Enter builds or upgrades, S sells, N sends the next wave."></canvas>
       <p class="td-info" aria-live="polite"></p>
       <div class="td-buttons">
-        <button type="button" class="td-act">Build a pawn</button>
-        <button type="button" class="td-sell">Sell</button>
-        <button type="button" class="td-wave">Send wave 1</button>
-        <button type="button" class="td-speed">Speed 1&times;</button>
-        <button type="button" class="td-map">New map</button>
+        <button type="button" class="td-pawn" title="Drag the pawn onto the board" aria-label="Pawn, 40. Drag it onto the board, or tap it and then tap a square."><svg viewBox="0 0 80 80" aria-hidden="true"><use href="#piece-pawn" width="80" height="80"/></svg><span class="td-label">40</span></button>
+        <button type="button" class="td-act" title="Upgrade" aria-label="Upgrade"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 8h-4v9h-6v-9H5z"/></svg><span class="td-label"></span></button>
+        <button type="button" class="td-sell" title="Sell" aria-label="Sell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-5 9h10v2H7z"/></svg><span class="td-label"></span></button>
+        <button type="button" class="td-wave" title="Send wave" aria-label="Send wave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span class="td-label"></span></button>
+        <button type="button" class="td-speed" title="Speed 1 times" aria-label="Speed 1 times"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v14l8-7zm9 0v14l8-7z"/></svg><span class="td-label">1&times;</span></button>
+        <button type="button" class="td-map" title="New map" aria-label="New map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 8 8h-3a5 5 0 1 1-5-5v3l5-4-5-4z"/></svg></button>
       </div>
     </section>
     <section class="practice-section" id="savers" aria-labelledby="savers-title">
@@ -65,13 +66,8 @@
       <p class="hint">Pick one to fill the screen. Scroll or press + and - to change the speed. Tap or press another key to come back.</p>
       <div class="saver-list"></div>
       <div class="saver-downloads">
-        <h3 id="saver-downloads">Take them with you</h3>
-        <a class="download-button" href="downloads/doctors-gambit-screensavers.html" download>Download all screensavers (0.8 MB, works offline)</a>
-        <div class="download-grid">
-          <details><summary>Windows</summary><p>Open the file in Edge and click a screensaver. For full screen from a shortcut, set its target to <code>msedge --kiosk "file:///C:/path/doctors-gambit-screensavers.html#random"</code>.</p></details>
-          <details><summary>macOS</summary><p>Open the file in a browser and click a screensaver. In Terminal: <code>open -na "Google Chrome" --args --kiosk "file:///path/doctors-gambit-screensavers.html#random"</code>.</p></details>
-          <details><summary>Linux</summary><p>Open the file in a browser and click a screensaver. In a terminal: <code>chromium --kiosk "file:///path/doctors-gambit-screensavers.html#random"</code>.</p></details>
-        </div>
+        <a class="download-button" href="downloads/doctors-gambit-screensavers.html" download>Take them with you (0.8 MB)</a>
+        <span>Open the file in any browser and click a screensaver. It works without internet.</span>
       </div>
     </section>
     <section class="practice-section" id="dice-chess" aria-labelledby="dice-title">
@@ -157,12 +153,13 @@
   <script src="vendor/chess/chess.js?v=1" defer></script>
   <script src="js/board.js?v=7" defer></script>
   <script src="js/drop.js?v=2" defer></script>
-  <script src="js/run.js?v=2" defer></script>
-  <script src="js/defense.js?v=2" defer></script>
+  <script src="js/run.js?v=3" defer></script>
+  <script src="js/defense.js?v=3" defer></script>
   <script src="js/dice.js?v=1" defer></script>
   <script src="js/saver.js?v=2" defer></script>
   <script src="js/mesh.js?v=1" defer></script>
   <script src="js/savers-2d.js?v=2" defer></script>
+  <script src="js/savers-2d-more.js?v=1" defer></script>
   <script src="js/savers-3d.js?v=3" defer></script>
 </body>
 </html>

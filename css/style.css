@@ -539,20 +539,21 @@ button.dice-sq:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
 .dice-tally caption{text-align:left;margin-bottom:var(--s1)}
 .dice-tally th,.dice-tally td{padding:3px var(--s1);border-bottom:1px solid var(--copper);text-align:left}
 /* saver downloads */
-.saver-downloads{margin-top:var(--s2);font-size:1rem}
-.saver-downloads h3{margin:0 0 4px;font-size:1.3rem}
-.saver-downloads p{margin:0 0 var(--s1)}
-.download-grid{display:grid;gap:var(--s1);grid-template-columns:repeat(3,minmax(0,1fr))}
-.download-button{display:inline-block;margin-bottom:var(--s1);padding:6px var(--s1);border:2px solid var(--pale-gold);border-radius:4px;color:var(--pale-gold);font:1.1rem var(--font-heading);text-align:center;text-decoration:none}
+.saver-downloads{margin-top:var(--s2);display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap}
+.download-button{display:inline-block;padding:6px var(--s2);border:2px solid var(--pale-gold);border-radius:4px;color:var(--pale-gold);font:1.1rem var(--font-heading);text-decoration:none}
 .download-button:hover,.download-button:focus-visible{background:var(--pale-gold);color:var(--ink)}
-.download-grid details{font-size:.95rem}
-.download-grid summary{cursor:pointer;color:var(--text)}
-.download-grid details p{margin:4px 0 0}
 /* tower defense */
 .td-canvas{display:block;width:100%;max-width:50rem;aspect-ratio:784/552;margin:var(--s1) auto;border:3px solid var(--copper);background:var(--leather-deep);touch-action:manipulation}
 .td-canvas:focus-visible{outline:3px solid var(--pale-gold);outline-offset:2px}
 .td-hud{max-width:50rem;margin:var(--s1) auto 0;font:1.2rem var(--font-heading);color:var(--pale-gold);white-space:pre}
 .td-info{max-width:50rem;min-height:3.2em;margin:0 auto var(--s1)}
 .td-buttons{display:flex;gap:var(--s1);flex-wrap:wrap;max-width:50rem;margin:0 auto}
-.td-buttons button{padding:var(--s1) var(--s2);border:2px solid var(--pale-gold);border-radius:4px;background:transparent;color:var(--pale-gold);font:1.1rem var(--font-heading);cursor:pointer}
+.td-buttons button{display:inline-flex;align-items:center;gap:6px;min-width:3rem;min-height:2.8rem;justify-content:center;padding:6px var(--s1);border:2px solid var(--pale-gold);border-radius:4px;background:transparent;color:var(--pale-gold);font:1.1rem var(--font-heading);cursor:pointer}
 .td-buttons button:disabled{opacity:.45;cursor:default}
+.td-buttons svg{width:1.6rem;height:1.6rem;fill:currentColor;flex:none}
+.td-pawn{touch-action:none;cursor:grab!important}
+.td-pawn.is-poor{opacity:.55}
+.td-pawn.is-armed{background:var(--pale-gold)!important;color:var(--ink)!important}
+/* knight run */
+.run-canvas{display:block;width:100%;max-width:36rem;aspect-ratio:10/3;margin:var(--s2) auto 0;border:3px solid var(--copper);background:var(--leather-deep);cursor:pointer;touch-action:manipulation}
+.run-readout{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

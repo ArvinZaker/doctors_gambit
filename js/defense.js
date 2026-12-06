@@ -3,7 +3,7 @@
 // add an entry to TOWERS with a pattern that joins two others.
 (function () {
   'use strict';
-  var COLS = 14, ROWS = 9, CELL = 56, MIN_ROAD = 34;
+  var COLS = 14, ROWS = 9, CELL = 56, MIN_ROAD = 58;
   var START_MONEY = 100, START_LIVES = 20;
   // cost is what it costs to reach this piece: to place the pawn, or to upgrade into the next one.
   var TOWERS = [
@@ -83,7 +83,7 @@
     var path = makePath(), road = {};
     path.forEach(function (p) { road[key(p[0], p[1])] = true; });
     return { path: path, road: road, towers: [], enemies: [], queue: [], spawnIn: 0, wave: 0, active: false,
-      money: START_MONEY, lives: START_LIVES, over: false, kills: 0, sent: 0, pops: [] };
+      money: START_MONEY, lives: START_LIVES, over: false, kills: 0, sent: 0, pops: [], next: waveList(1), total: 0 };
   }
 
   function towerAt(g, c, r) {
@@ -146,7 +146,9 @@
   function startWave(g) {
     if (g.active || g.over) return false;
     g.wave++;
-    g.queue = waveList(g.wave);
+    g.queue = g.next;
+    g.total = g.queue.length;
+    g.next = waveList(g.wave + 1);
     g.active = true;
     g.spawnIn = 0;
     return true;
@@ -207,7 +209,7 @@
   if (!section) return;
   var canvas = section.querySelector('canvas'), ctx = canvas.getContext('2d');
   var hud = section.querySelector('.td-hud'), info = section.querySelector('.td-info');
-  var actButton = section.querySelector('.td-act'), sellButton = section.querySelector('.td-sell');
+  var actButton = section.querySelector('.td-act'), sellButton = section.querySelector('.td-sell'), pawnButton = section.querySelector('.td-pawn');
   var waveButton = section.querySelector('.td-wave'), speedButton = section.querySelector('.td-speed');
   var mapButton = section.querySelector('.td-map');
   var HUD = 48, W = COLS * CELL, H = ROWS * CELL + HUD, shapes = {};
@@ -215,14 +217,8 @@
   logo.src = 'assets/dg-square.svg';
   logo.onload = function () { draw(); };
   var TINT = ['#A8693A', '#C3C9D2', '#E6C27A', '#7FB3D5', '#C58CF0'];
-  var game = newGame(), cursor = { c: 0, r: 0 }, speed = 1, running = false, last = 0;
+  var game = newGame(), cursor = null, speed = 1, running = false, last = 0, drag = null, armed = false;
   canvas.width = W; canvas.height = H;
-  cursor = firstFree();
-
-  function firstFree() {
-    for (var c = 0; c < COLS; c++) for (var r = 0; r < ROWS; r++) if (!game.road[key(c, r)]) return { c: c, r: r };
-    return { c: 0, r: 0 };
-  }
 
   function glyph(name) {
     if (shapes[name]) return shapes[name];
@@ -253,27 +249,36 @@
     return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f];
   }
 
-  function spot() { return towerAt(game, cursor.c, cursor.r); }
+  function spot() { return cursor ? towerAt(game, cursor.c, cursor.r) : null; }
 
   function name(c, r) { return 'abcdefghijklmn'.charAt(c) + (ROWS - r); }
 
+  function setButton(button, label, shown, disabled) {
+    button.setAttribute('aria-label', label);
+    button.title = label;
+    button.querySelector('.td-label').textContent = shown;
+    button.disabled = disabled;
+  }
+
   function describe() {
     var t = spot(), line;
-    if (game.over) line = 'The road is lost. Press New map to try again.';
+    if (game.over) line = 'The road is lost. Press the new map button to try again.';
     else if (t) {
       var now = TOWERS[t.tier], next = upgradeCost(t);
       line = now.name[0].toUpperCase() + now.name.slice(1) + ' on ' + name(t.c, t.r) + ' hits ' + Object.keys(t.keys).length +
         ' squares for ' + now.dmg + ' damage every ' + now.every + ' s. ' +
         (next === null ? 'The queen is the top piece.' : 'Upgrade to ' + TOWERS[t.tier + 1].name + ' costs ' + next + '.') + ' Selling gives ' + sellValue(t) + '.';
-    } else if (game.road[key(cursor.c, cursor.r)]) line = 'This is the road. Pick a board square to build a pawn (' + TOWERS[0].cost + ').';
-    else line = 'Empty square ' + name(cursor.c, cursor.r) + '. A pawn costs ' + TOWERS[0].cost + ' and hits the four diagonal squares.';
+    } else if (armed) line = 'Tap a board square to place the pawn.';
+    else line = 'Drag the pawn onto a board square to build it, then click it to upgrade. Gold squares are the road squares it covers.';
     info.textContent = line;
-    actButton.disabled = game.over || (t ? upgradeCost(t) === null || game.money < upgradeCost(t) : game.road[key(cursor.c, cursor.r)] || game.money < TOWERS[0].cost);
-    actButton.textContent = t ? (upgradeCost(t) === null ? 'Top piece' : 'Upgrade to ' + TOWERS[t.tier + 1].name + ' (' + upgradeCost(t) + ')') : 'Build a pawn (' + TOWERS[0].cost + ')';
-    sellButton.disabled = !t || game.over;
-    sellButton.textContent = t ? 'Sell (+' + sellValue(t) + ')' : 'Sell';
-    waveButton.disabled = game.active || game.over;
-    waveButton.textContent = 'Send wave ' + (game.wave + 1);
+    var next2 = t ? upgradeCost(t) : null;
+    setButton(actButton, next2 === null ? 'Top piece' : 'Upgrade to ' + (t ? TOWERS[t.tier + 1].name : 'the next piece') + ', ' + next2, next2 === null ? '' : next2,
+      game.over || !t || next2 === null || game.money < next2);
+    setButton(sellButton, t ? 'Sell for ' + sellValue(t) : 'Sell', t ? '+' + sellValue(t) : '', !t || game.over);
+    setButton(waveButton, 'Send wave ' + (game.wave + 1), game.wave + 1, game.active || game.over);
+    pawnButton.disabled = game.over;
+    pawnButton.classList.toggle('is-poor', game.money < TOWERS[0].cost);
+    pawnButton.classList.toggle('is-armed', armed);
     hud.textContent = 'Wave ' + game.wave + ', money ' + game.money + ', lives ' + game.lives + ', defeated ' + game.kills;
   }
 
@@ -302,14 +307,23 @@
     text(String(game.money), 168, 25, 22, '#E6C27A');
     if (logo.complete && logo.naturalWidth) ctx.drawImage(logo, 232, 9, 30, 30);
     text(String(game.lives), 270, 25, 22, game.lives <= 5 ? '#FF8A7A' : '#F4E9D0');
+    // Centre: the wave coming, or how much of this one is left.
+    var list = game.active ? game.queue.concat(game.enemies.map(function (e) { return e.kind; })) : game.next, lead = 'pawn';
+    list.forEach(function (k) { if (k === 'king' || (lead !== 'king' && ORDER.indexOf(k) > ORDER.indexOf(lead))) lead = k; });
+    piece(lead, 306, 9, 28, '#1A1020', '#E6C27A');
+    text((game.active ? '' : 'next ') + '\u00d7' + list.length, 340, 25, 17, '#F4E9D0');
+    if (game.active && game.total) {
+      ctx.fillStyle = '#4B3A7A'; ctx.fillRect(306, HUD - 9, 74, 4);
+      ctx.fillStyle = '#E6C27A'; ctx.fillRect(306, HUD - 9, 74 * (1 - list.length / game.total), 4);
+    }
     // The upgrade ladder, with the chosen tower's piece lit.
-    var t = spot(), x = W - 5 * 92 + 6;
+    var t = spot(), x = W - 5 * 78 + 4;
     TOWERS.forEach(function (tw, i) {
       var lit = t && t.tier === i, afford = (t ? i === t.tier + 1 : i === 0) && game.money >= tw.cost;
-      if (lit) { ctx.fillStyle = 'rgba(230,194,122,0.28)'; ctx.fillRect(x - 4, 4, 88, HUD - 10); }
-      piece(tw.name, x, 8, 30, afford || lit ? '#F4E9D0' : '#8C84A4', '#2B1A12');
-      text(String(tw.cost), x + 35, 26, 18, afford ? '#E6C27A' : '#9A93B2');
-      x += 92;
+      if (lit) { ctx.fillStyle = 'rgba(230,194,122,0.28)'; ctx.fillRect(x - 3, 4, 74, HUD - 10); }
+      piece(tw.name, x, 9, 28, afford || lit ? '#F4E9D0' : '#8C84A4', '#2B1A12');
+      text(String(tw.cost), x + 31, 26, 17, afford ? '#E6C27A' : '#9A93B2');
+      x += 78;
     });
   }
 
@@ -340,7 +354,8 @@
   }
 
   function drawPatterns() {
-    var t = spot(), cells = t ? pattern(TOWERS[t.tier].name, t.c, t.r) : (game.road[key(cursor.c, cursor.r)] ? [] : pattern('pawn', cursor.c, cursor.r));
+    var t = spot(), target = drag && drag.cell ? drag.cell : (cursor && !t && !game.road[key(cursor.c, cursor.r)] ? cursor : null);
+    var cells = t ? pattern(TOWERS[t.tier].name, t.c, t.r) : (target ? pattern('pawn', target.c, target.r) : []);
     cells.forEach(function (p) {
       var road = game.road[key(p[0], p[1])];
       ctx.fillStyle = road ? 'rgba(255,214,102,0.55)' : 'rgba(255,255,255,0.28)';
@@ -353,9 +368,14 @@
       ctx.fillStyle = 'rgba(214,48,48,' + (0.5 * tw.flash / 0.18).toFixed(2) + ')';
       pattern(TOWERS[tw.tier].name, tw.c, tw.r).forEach(function (p) { ctx.fillRect(p[0] * CELL, p[1] * CELL, CELL, CELL); });
     });
-    ctx.strokeStyle = '#FFF3C4';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(cursor.c * CELL + 2, cursor.r * CELL + 2, CELL - 4, CELL - 4);
+    var mark = drag && drag.cell ? drag.cell : cursor;
+    if (mark) {
+      var fine = !game.road[key(mark.c, mark.r)] && !towerAt(game, mark.c, mark.r);
+      ctx.strokeStyle = drag ? (fine && game.money >= TOWERS[0].cost ? '#7FE08A' : '#FF7A6A') : '#FFF3C4';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(mark.c * CELL + 2, mark.r * CELL + 2, CELL - 4, CELL - 4);
+    }
+    if (drag && drag.x !== undefined) piece('pawn', drag.x - 21, drag.y - HUD - 24, 42, 'rgba(244,233,208,0.9)', '#2B1A12');
   }
 
   function drawTowers() {
@@ -421,29 +441,70 @@
 
   function act() {
     var t = spot();
-    if (t) upgrade(game, t); else place(game, cursor.c, cursor.r);
+    if (t) upgrade(game, t); else if (cursor) { place(game, cursor.c, cursor.r); }
     kick();
   }
-  function doSell() { var t = spot(); if (t) sell(game, t); kick(); }
+  function doSell() { var t = spot(); if (t) { sell(game, t); cursor = null; } kick(); }
   function send() { startWave(game); kick(); }
-  function newMap() { game = newGame(); cursor = firstFree(); running = false; kick(); }
+  function newMap() { game = newGame(); cursor = null; armed = false; running = false; kick(); }
+
+  function cellAt(event) {
+    var box = canvas.getBoundingClientRect();
+    var x = (event.clientX - box.left) / box.width * W, y = (event.clientY - box.top) / box.height * H;
+    var c = Math.floor(x / CELL), r = Math.floor((y - HUD) / CELL);
+    return { c: c, r: r, x: x, y: y, ok: c >= 0 && c < COLS && r >= 0 && r < ROWS };
+  }
+
+  function build(c, r) {
+    if (place(game, c, r)) { cursor = { c: c, r: r }; return true; }
+    return false;
+  }
 
   canvas.addEventListener('pointerdown', function (event) {
-    var box = canvas.getBoundingClientRect();
-    cursor = { c: Math.floor((event.clientX - box.left) / box.width * COLS), r: Math.floor(((event.clientY - box.top) / box.height * H - HUD) / CELL) };
-    cursor.c = Math.max(0, Math.min(COLS - 1, cursor.c));
-    cursor.r = Math.max(0, Math.min(ROWS - 1, cursor.r));
+    var hit = cellAt(event);
     canvas.focus();
+    if (!hit.ok) return;
+    if (armed) { build(hit.c, hit.r); armed = false; draw(); return; }
+    cursor = towerAt(game, hit.c, hit.r) ? { c: hit.c, r: hit.r } : null;
     draw();
   });
+
+  // Drag the pawn from the tray. A plain tap on it arms it, and the next tap on the board places it.
+  pawnButton.addEventListener('pointerdown', function (event) {
+    if (game.over) return;
+    event.preventDefault();
+    pawnButton.setPointerCapture(event.pointerId);
+    drag = { startX: event.clientX, startY: event.clientY, moved: false };
+  });
+  pawnButton.addEventListener('pointermove', function (event) {
+    if (!drag) return;
+    if (Math.abs(event.clientX - drag.startX) + Math.abs(event.clientY - drag.startY) > 6) drag.moved = true;
+    if (!drag.moved) return;
+    var hit = cellAt(event);
+    drag.x = hit.x; drag.y = hit.y;
+    drag.cell = hit.ok ? { c: hit.c, r: hit.r } : null;
+    draw();
+  });
+  pawnButton.addEventListener('pointerup', function (event) {
+    if (!drag) return;
+    var was = drag;
+    drag = null;
+    if (!was.moved) armed = !armed;
+    else if (was.cell) { build(was.cell.c, was.cell.r); armed = false; }
+    draw();
+  });
+  pawnButton.addEventListener('pointercancel', function () { drag = null; draw(); });
+
   canvas.addEventListener('keydown', function (event) {
     var moves = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }, k = event.key;
     if (moves[k]) {
-      cursor = { c: Math.max(0, Math.min(COLS - 1, cursor.c + moves[k][0])), r: Math.max(0, Math.min(ROWS - 1, cursor.r + moves[k][1])) };
+      var from = cursor || { c: Math.floor(COLS / 2), r: Math.floor(ROWS / 2) };
+      cursor = { c: Math.max(0, Math.min(COLS - 1, from.c + (cursor ? moves[k][0] : 0))), r: Math.max(0, Math.min(ROWS - 1, from.r + (cursor ? moves[k][1] : 0))) };
       draw();
     } else if (k === 'Enter' || k === ' ') act();
     else if (k === 's' || k === 'S') doSell();
     else if (k === 'n' || k === 'N') send();
+    else if (k === 'Escape') { cursor = null; armed = false; draw(); }
     else return;
     event.preventDefault();
   });
@@ -453,7 +514,9 @@
   mapButton.addEventListener('click', newMap);
   speedButton.addEventListener('click', function () {
     speed = speed === 1 ? 2 : speed === 2 ? 3 : 1;
-    speedButton.textContent = 'Speed ' + speed + '×';
+    speedButton.querySelector('.td-label').textContent = speed + '\u00d7';
+    speedButton.title = 'Speed ' + speed + ' times';
+    speedButton.setAttribute('aria-label', 'Speed ' + speed + ' times');
   });
 
   draw();

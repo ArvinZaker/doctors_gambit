@@ -15,7 +15,7 @@
   <meta property="og:url" content="https://arvinzaker.github.io/doctors_gambit/fun.html">
   <meta property="og:image" content="https://arvinzaker.github.io/doctors_gambit/assets/dg-instagram-1080.png">
   <link rel="alternate" type="application/rss+xml" title="Doctor's Gambit events" href="feed.xml">
-  <link rel="stylesheet" href="css/style.css?v=33">
+  <link rel="stylesheet" href="css/style.css?v=34">
   <script src="js/site.js?v=2"></script>
 </head>
 <body>
@@ -66,20 +66,11 @@
       <div class="saver-list"></div>
       <div class="saver-downloads">
         <h3 id="saver-downloads">Take them with you</h3>
-        <p>Download <a href="downloads/doctors-gambit-screensavers.html" download>all screensavers as one offline file</a> (0.8 MB) and the launcher for your system. Keep both in one folder.</p>
+        <a class="download-button" href="downloads/doctors-gambit-screensavers.html" download>Download all screensavers (0.8 MB, works offline)</a>
         <div class="download-grid">
-          <div>
-            <a class="download-button" href="downloads/start-screensaver-windows.bat" download>Windows</a>
-            <details><summary>See instructions</summary><p>Double-click the file. It needs Microsoft Edge, which comes with Windows.</p></details>
-          </div>
-          <div>
-            <a class="download-button" href="downloads/start-screensaver-macos.command" download>macOS</a>
-            <details><summary>See instructions</summary><p>In Terminal run <code>bash start-screensaver-macos.command</code>. It uses Chrome or Edge, or else your default browser.</p></details>
-          </div>
-          <div>
-            <a class="download-button" href="downloads/start-screensaver-linux.sh" download>Linux</a>
-            <details><summary>See instructions</summary><p>In a terminal run <code>sh start-screensaver-linux.sh</code>. It uses Chromium, Chrome, Edge or Firefox.</p></details>
-          </div>
+          <details><summary>Windows</summary><p>Open the file in Edge and click a screensaver. For full screen from a shortcut, set its target to <code>msedge --kiosk "file:///C:/path/doctors-gambit-screensavers.html#random"</code>.</p></details>
+          <details><summary>macOS</summary><p>Open the file in a browser and click a screensaver. In Terminal: <code>open -na "Google Chrome" --args --kiosk "file:///path/doctors-gambit-screensavers.html#random"</code>.</p></details>
+          <details><summary>Linux</summary><p>Open the file in a browser and click a screensaver. In a terminal: <code>chromium --kiosk "file:///path/doctors-gambit-screensavers.html#random"</code>.</p></details>
         </div>
       </div>
     </section>

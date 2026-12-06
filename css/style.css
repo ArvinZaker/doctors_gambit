@@ -543,9 +543,9 @@ button.dice-sq:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
 .saver-downloads h3{margin:0 0 4px;font-size:1.3rem}
 .saver-downloads p{margin:0 0 var(--s1)}
 .download-grid{display:grid;gap:var(--s1);grid-template-columns:repeat(3,minmax(0,1fr))}
-.download-button{display:block;padding:6px var(--s1);border:2px solid var(--pale-gold);border-radius:4px;color:var(--pale-gold);font:1.1rem var(--font-heading);text-align:center;text-decoration:none}
+.download-button{display:inline-block;margin-bottom:var(--s1);padding:6px var(--s1);border:2px solid var(--pale-gold);border-radius:4px;color:var(--pale-gold);font:1.1rem var(--font-heading);text-align:center;text-decoration:none}
 .download-button:hover,.download-button:focus-visible{background:var(--pale-gold);color:var(--ink)}
-.download-grid details{margin-top:4px;font-size:.95rem}
+.download-grid details{font-size:.95rem}
 .download-grid summary{cursor:pointer;color:var(--text)}
 .download-grid details p{margin:4px 0 0}
 /* tower defense */

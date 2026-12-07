@@ -1,4 +1,4 @@
-// Three more 2D screensavers in the style of old favourites: bubbles, falling code and fireworks.
+// Three more 2D screensavers in the style of old favourites: bubbles, falling chess pieces and fireworks.
 (function () {
   'use strict';
   var PIECES = ['king', 'queen', 'bishop', 'knight', 'rook', 'pawn'];
@@ -63,15 +63,35 @@
     }
   });
 
-  /* Chess rain: columns of moves fall like the old falling-code screen. */
+  /* Chess rain: columns of chess pieces fall, bright at the head and fading behind. */
+  var SHAPES = {};
+  function shape(name) {
+    if (SHAPES[name]) return SHAPES[name];
+    var symbol = document.getElementById('piece-' + name);
+    if (!symbol) return null;
+    var box = symbol.getAttribute('viewBox').split(/\s+/).map(Number);
+    return (SHAPES[name] = { path: new Path2D(symbol.querySelector('path').getAttribute('d')), x: box[0], y: box[1] });
+  }
+  function icon(ctx, name, cx, top, size, fill) {
+    var g = shape(name);
+    if (!g) return;
+    var k = size / 80;
+    ctx.save();
+    ctx.translate(cx - size / 2, top);
+    ctx.scale(k, k);
+    ctx.translate(-g.x, -g.y);
+    ctx.fillStyle = fill;
+    ctx.fill(g.path);
+    ctx.restore();
+  }
   DGSaver.add({
     id: 'rain', name: 'Chess rain', kind: '2d', icon: 'knight-black',
     start: function (canvas, env) {
-      var CHARS = 'KQRBNabcdefgh12345678x+#=O-', size = 20, cols = [];
+      var size = 28, cols = [];
       function setup() {
-        size = Math.max(14, Math.round(Math.min(env.width, env.height) / 38));
+        size = Math.max(22, Math.round(Math.min(env.width, env.height) / 20));
         cols = [];
-        for (var i = 0; i < Math.floor(env.width / size); i++) cols.push({ row: Math.floor(rand(-30, 0)), rate: rand(8, 22), acc: 0 });
+        for (var i = 0; i < Math.floor(env.width / size); i++) cols.push({ row: Math.floor(rand(-30, 0)), rate: rand(4, 10), acc: 0 });
         env.ctx.fillStyle = '#0b0618';
         env.ctx.fillRect(0, 0, env.width, env.height);
       }
@@ -80,24 +100,20 @@
         resize: setup,
         frame: function (dt) {
           var ctx = env.ctx;
-          ctx.fillStyle = 'rgba(11,6,24,' + Math.min(0.5, dt * 2.2).toFixed(3) + ')';
+          ctx.fillStyle = 'rgba(11,6,24,' + Math.min(0.5, dt * 1.6).toFixed(3) + ')';
           ctx.fillRect(0, 0, env.width, env.height);
-          ctx.font = '700 ' + size + 'px "Courier New", monospace';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'top';
           cols.forEach(function (col, i) {
             col.acc += col.rate * dt;
             while (col.acc >= 1) {
               col.acc -= 1;
               col.row++;
-              var x = i * size + size / 2, y = col.row * size, ch = CHARS.charAt(Math.floor(Math.random() * CHARS.length));
+              var x = i * size + size / 2, y = col.row * size, name = pick(PIECES);
               if (y >= 0 && y < env.height) {
-                ctx.fillStyle = '#e6c27a';
-                ctx.fillText(ch, x, y - size);
-                ctx.fillStyle = '#ffffff';
-                ctx.fillText(ch, x, y);
+                icon(ctx, col.last || name, x, y - size, size, '#e6c27a');
+                icon(ctx, name, x, y, size, '#ffffff');
+                col.last = name;
               }
-              if (y > env.height && Math.random() < 0.06) { col.row = Math.floor(rand(-25, 0)); col.rate = rand(8, 22); }
+              if (y > env.height && Math.random() < 0.06) { col.row = Math.floor(rand(-25, 0)); col.rate = rand(4, 10); }
             }
           });
         },

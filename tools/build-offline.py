@@ -24,7 +24,7 @@ saver = read('js/saver.js')
 saver = swap(saver, "'assets/pieces3d/' + key + '.webp'", "DG_ASSETS['pieces3d/' + key]")
 saver = swap(saver, "'assets/pieces3d/' + saver.icon + '.webp'", "DG_ASSETS['pieces3d/' + saver.icon]")
 two = swap(read('js/savers-2d.js'), "'assets/textures/' + material + '.webp'", "DG_ASSETS['textures/' + material]")
-scripts = [saver, read('js/mesh.js'), two, read('js/savers-2d-more.js'), read('js/savers-3d.js')]
+scripts = [read('js/pieces.js'), saver, read('js/mesh.js'), two, read('js/savers-2d-more.js'), read('js/savers-3d.js')]
 
 css = '\n'.join(l for l in read('css/style.css').splitlines()
                 if l.startswith(('.saver-', '.has-saver', 'html.has-saver')))

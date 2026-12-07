@@ -565,7 +565,7 @@ button.dice-sq:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
 /* tower defense */
 .td-canvas{display:block;width:100%;max-width:50rem;aspect-ratio:784/552;margin:var(--s1) auto;border:3px solid var(--copper);background:var(--leather-deep);touch-action:manipulation}
 .td-canvas:focus-visible{outline:3px solid var(--pale-gold);outline-offset:2px}
-.td-hud{max-width:50rem;margin:var(--s1) auto 0;font:1.2rem var(--font-heading);color:var(--pale-gold);white-space:pre}
+.td-hud{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .td-info{max-width:50rem;min-height:3.2em;margin:0 auto var(--s1)}
 .td-buttons{display:flex;gap:var(--s1);flex-wrap:wrap;max-width:50rem;margin:0 auto}
 .td-buttons button{display:inline-flex;align-items:center;gap:6px;min-width:3rem;min-height:2.8rem;justify-content:center;padding:6px var(--s1);border:2px solid var(--pale-gold);border-radius:4px;background:transparent;color:var(--pale-gold);font:1.1rem var(--font-heading);cursor:pointer}

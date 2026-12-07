@@ -217,6 +217,7 @@
   logo.src = 'assets/dg-square.svg';
   logo.onload = function () { draw(); };
   var TINT = ['#A8693A', '#C3C9D2', '#E6C27A', '#7FB3D5', '#C58CF0'];
+  var PAWN_X = W - 5 * 78 + 4;
   var game = newGame(), cursor = null, speed = 1, running = false, last = 0, drag = null, armed = false;
   canvas.width = W; canvas.height = H;
 
@@ -317,9 +318,9 @@
       ctx.fillStyle = '#E6C27A'; ctx.fillRect(306, HUD - 9, 74 * (1 - list.length / game.total), 4);
     }
     // The upgrade ladder, with the chosen tower's piece lit.
-    var t = spot(), x = W - 5 * 78 + 4;
+    var t = spot(), x = PAWN_X;
     TOWERS.forEach(function (tw, i) {
-      var lit = t && t.tier === i, afford = (t ? i === t.tier + 1 : i === 0) && game.money >= tw.cost;
+      var lit = (t && t.tier === i) || (!t && i === 0 && (armed || drag && drag.moved)), afford = (t ? i === t.tier + 1 : i === 0) && game.money >= tw.cost;
       if (lit) { ctx.fillStyle = 'rgba(230,194,122,0.28)'; ctx.fillRect(x - 3, 4, 74, HUD - 10); }
       piece(tw.name, x, 9, 28, afford || lit ? '#F4E9D0' : '#8C84A4', '#2B1A12');
       text(String(tw.cost), x + 31, 26, 17, afford ? '#E6C27A' : '#9A93B2');
@@ -460,23 +461,16 @@
     return false;
   }
 
-  canvas.addEventListener('pointerdown', function (event) {
-    var hit = cellAt(event);
-    canvas.focus();
-    if (!hit.ok) return;
-    if (armed) { build(hit.c, hit.r); armed = false; draw(); return; }
-    cursor = towerAt(game, hit.c, hit.r) ? { c: hit.c, r: hit.r } : null;
-    draw();
-  });
-
-  // Drag the pawn from the tray. A plain tap on it arms it, and the next tap on the board places it.
-  pawnButton.addEventListener('pointerdown', function (event) {
+  // Drag the pawn from the top bar or from the tray under the board. A plain click on it arms it,
+  // and the next click on the board places it.
+  function overPawn(hit) { return hit.y >= 0 && hit.y < HUD && hit.x >= PAWN_X - 3 && hit.x < PAWN_X + 71; }
+  function dragStart(event, holder) {
     if (game.over) return;
     event.preventDefault();
-    pawnButton.setPointerCapture(event.pointerId);
+    holder.setPointerCapture(event.pointerId);
     drag = { startX: event.clientX, startY: event.clientY, moved: false };
-  });
-  pawnButton.addEventListener('pointermove', function (event) {
+  }
+  function dragMove(event) {
     if (!drag) return;
     if (Math.abs(event.clientX - drag.startX) + Math.abs(event.clientY - drag.startY) > 6) drag.moved = true;
     if (!drag.moved) return;
@@ -484,15 +478,36 @@
     drag.x = hit.x; drag.y = hit.y;
     drag.cell = hit.ok ? { c: hit.c, r: hit.r } : null;
     draw();
-  });
-  pawnButton.addEventListener('pointerup', function (event) {
+  }
+  function dragEnd() {
     if (!drag) return;
     var was = drag;
     drag = null;
     if (!was.moved) armed = !armed;
     else if (was.cell) { build(was.cell.c, was.cell.r); armed = false; }
     draw();
+  }
+
+  canvas.addEventListener('pointerdown', function (event) {
+    var hit = cellAt(event);
+    canvas.focus();
+    // Touch drags start from the tray button, because a finger on the board scrolls the page.
+    if (event.pointerType !== 'touch' && overPawn(hit)) { dragStart(event, canvas); return; }
+    if (!hit.ok) return;
+    if (armed) { build(hit.c, hit.r); armed = false; draw(); return; }
+    cursor = towerAt(game, hit.c, hit.r) ? { c: hit.c, r: hit.r } : null;
+    draw();
   });
+  canvas.addEventListener('pointermove', function (event) {
+    if (drag) { dragMove(event); return; }
+    canvas.style.cursor = !game.over && overPawn(cellAt(event)) ? 'grab' : '';
+  });
+  canvas.addEventListener('pointerup', dragEnd);
+  canvas.addEventListener('pointercancel', function () { drag = null; draw(); });
+
+  pawnButton.addEventListener('pointerdown', function (event) { dragStart(event, pawnButton); });
+  pawnButton.addEventListener('pointermove', dragMove);
+  pawnButton.addEventListener('pointerup', dragEnd);
   pawnButton.addEventListener('pointercancel', function () { drag = null; draw(); });
 
   canvas.addEventListener('keydown', function (event) {

@@ -563,11 +563,12 @@ button.dice-sq:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
 .download-button{display:inline-block;padding:6px var(--s2);border:2px solid var(--pale-gold);border-radius:4px;color:var(--pale-gold);font:1.1rem var(--font-heading);text-decoration:none}
 .download-button:hover,.download-button:focus-visible{background:var(--pale-gold);color:var(--ink)}
 /* tower defense */
-.td-canvas{display:block;width:100%;max-width:50rem;aspect-ratio:784/552;margin:var(--s1) auto;border:3px solid var(--copper);background:var(--leather-deep);touch-action:manipulation}
-.td-canvas:focus-visible{outline:3px solid var(--pale-gold);outline-offset:2px}
+.td-frame{max-width:50rem;margin:var(--s1) auto 0;border:3px solid var(--copper);background:var(--leather-deep)}
+.td-canvas{display:block;width:100%;aspect-ratio:784/552;margin:0;background:var(--leather-deep);touch-action:manipulation}
+.td-canvas:focus-visible{outline:3px solid var(--pale-gold);outline-offset:-3px}
 .td-hud{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.td-info{max-width:50rem;min-height:3.2em;margin:0 auto var(--s1)}
-.td-buttons{display:flex;gap:var(--s1);flex-wrap:wrap;max-width:50rem;margin:0 auto}
+.td-info{min-height:3.2em;margin:0;padding:var(--s1) var(--s2) 0;color:var(--text)}
+.td-buttons{display:flex;gap:var(--s1);flex-wrap:wrap;padding:var(--s1) var(--s2) var(--s2)}
 .td-buttons button{display:inline-flex;align-items:center;gap:6px;min-width:3rem;min-height:2.8rem;justify-content:center;padding:6px var(--s1);border:2px solid var(--pale-gold);border-radius:4px;background:transparent;color:var(--pale-gold);font:1.1rem var(--font-heading);cursor:pointer}
 .td-buttons button:disabled{opacity:.45;cursor:default}
 .td-buttons svg{width:1.6rem;height:1.6rem;fill:currentColor;flex:none}

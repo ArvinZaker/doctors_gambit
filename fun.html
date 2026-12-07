@@ -15,7 +15,7 @@
   <meta property="og:url" content="https://arvinzaker.github.io/doctors_gambit/fun.html">
   <meta property="og:image" content="https://arvinzaker.github.io/doctors_gambit/assets/dg-instagram-1080.png">
   <link rel="alternate" type="application/rss+xml" title="Doctor's Gambit events" href="feed.xml">
-  <link rel="stylesheet" href="css/style.css?v=40">
+  <link rel="stylesheet" href="css/style.css?v=41">
   <script src="js/site.js?v=2"></script>
 </head>
 <body>
@@ -50,15 +50,17 @@
       <h2 id="defense-title">Tower defense</h2>
       <p class="hint">Black pieces march down the road. Build white pieces on the board squares and upgrade them: pawn, knight, bishop, rook, queen. Each one hits the squares it attacks in chess. Drag the pawn onto a board square to build it, then click a piece to upgrade or sell it. Keys: arrows, Enter, S and N.</p>
       <p class="td-hud" aria-live="off"></p>
-      <canvas class="td-canvas" tabindex="0" aria-label="Tower defense board. Arrow keys move, Enter builds or upgrades, S sells, N sends the next wave."></canvas>
-      <p class="td-info" aria-live="polite"></p>
-      <div class="td-buttons">
-        <button type="button" class="td-pawn" title="Drag the pawn onto the board" aria-label="Pawn, 40. Drag it onto the board, or tap it and then tap a square."><svg viewBox="0 0 80 80" aria-hidden="true"><use href="#piece-pawn" width="80" height="80"/></svg><span class="td-label">40</span></button>
-        <button type="button" class="td-act" title="Upgrade" aria-label="Upgrade"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 8h-4v9h-6v-9H5z"/></svg><span class="td-label"></span></button>
-        <button type="button" class="td-sell" title="Sell" aria-label="Sell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-5 9h10v2H7z"/></svg><span class="td-label"></span></button>
-        <button type="button" class="td-wave" title="Send wave" aria-label="Send wave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span class="td-label"></span></button>
-        <button type="button" class="td-speed" title="Speed 1 times" aria-label="Speed 1 times"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v14l8-7zm9 0v14l8-7z"/></svg><span class="td-label">1&times;</span></button>
-        <button type="button" class="td-map" title="New map" aria-label="New map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 8 8h-3a5 5 0 1 1-5-5v3l5-4-5-4z"/></svg></button>
+      <div class="td-frame">
+        <canvas class="td-canvas" tabindex="0" aria-label="Tower defense board. Arrow keys move, Enter builds or upgrades, S sells, N sends the next wave."></canvas>
+        <p class="td-info" aria-live="polite"></p>
+        <div class="td-buttons">
+          <button type="button" class="td-pawn" title="Drag the pawn onto the board" aria-label="Pawn, 40. Drag it onto the board, or tap it and then tap a square."><svg viewBox="0 0 80 80" aria-hidden="true"><use href="#piece-pawn" width="80" height="80"/></svg><span class="td-label">40</span></button>
+          <button type="button" class="td-act" title="Upgrade" aria-label="Upgrade"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 8h-4v9h-6v-9H5z"/></svg><span class="td-label"></span></button>
+          <button type="button" class="td-sell" title="Sell" aria-label="Sell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-5 9h10v2H7z"/></svg><span class="td-label"></span></button>
+          <button type="button" class="td-wave" title="Send wave" aria-label="Send wave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span class="td-label"></span></button>
+          <button type="button" class="td-speed" title="Speed 1 times" aria-label="Speed 1 times"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v14l8-7zm9 0v14l8-7z"/></svg><span class="td-label">1&times;</span></button>
+          <button type="button" class="td-map" title="New map" aria-label="New map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 8 8h-3a5 5 0 1 1-5-5v3l5-4-5-4z"/></svg></button>
+        </div>
       </div>
     </section>
     <section class="practice-section" id="savers" aria-labelledby="savers-title">
@@ -161,7 +163,7 @@
   <script src="js/board.js?v=7" defer></script>
   <script src="js/drop.js?v=2" defer></script>
   <script src="js/run.js?v=3" defer></script>
-  <script src="js/defense.js?v=4" defer></script>
+  <script src="js/defense.js?v=5" defer></script>
   <script src="js/dice.js?v=5" defer></script>
   <script src="js/saver.js?v=2" defer></script>
   <script src="js/mesh.js?v=1" defer></script>

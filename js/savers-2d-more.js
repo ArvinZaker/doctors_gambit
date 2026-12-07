@@ -153,7 +153,7 @@
           var a = Math.random() * 6.2832, sp = rand(60, 260) * scale;
           sparks.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: rand(0.9, 1.7), age: 0, colour: i % 3 ? colour : other });
         }
-        ghosts.push({ x: x, y: y, piece: pick(PIECES), side: Math.random() < 0.5 ? 'white' : 'black', age: 0, size: 150 * scale });
+        ghosts.push({ x: x, y: y, piece: pick(PIECES), colour: colour, age: 0, size: 150 * scale });
       }
       return {
         resize: setup,
@@ -170,7 +170,7 @@
           rockets = rockets.filter(function (r) {
             r.y += r.vy * dt;
             if (r.y <= r.top) { burst(r.x, r.y); return false; }
-            draw(ctx, env.sprite('pawn', 'white'), r.x, r.y, 30 * scale + 8, 1);
+            icon(ctx, 'pawn', r.x, r.y - (30 * scale + 8) / 2, 30 * scale + 8, '#ffffff');
             ctx.fillStyle = 'rgba(255,200,120,0.8)';
             ctx.fillRect(r.x - 1.5, r.y + 14 * scale, 3, 26 * scale);
             return true;
@@ -178,7 +178,9 @@
           ghosts = ghosts.filter(function (gh) {
             gh.age += dt;
             if (gh.age > 1.4) return false;
-            draw(ctx, env.sprite(gh.piece, gh.side), gh.x, gh.y, gh.size, 0.4 * (1 - gh.age / 1.4));
+            ctx.globalAlpha = 0.45 * (1 - gh.age / 1.4);
+            icon(ctx, gh.piece, gh.x, gh.y - gh.size / 2, gh.size, gh.colour);
+            ctx.globalAlpha = 1;
             return true;
           });
           sparks = sparks.filter(function (s) {

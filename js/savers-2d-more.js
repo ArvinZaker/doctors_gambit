@@ -6,11 +6,15 @@
   function rand(a, b) { return a + Math.random() * (b - a); }
   function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
   function ready(img) { return img && img.complete && img.naturalWidth > 0; }
-  function draw(ctx, img, cx, cy, size, alpha) {
+  // The renders carry a long shadow on the right, so the piece itself sits left of the image middle.
+  // Where the piece body is centred, as a share of the image width (measured from the images).
+  var BODY = { 'pawn-white': 0.34, 'pawn-black': 0.34, 'knight-white': 0.284, 'knight-black': 0.31, 'bishop-white': 0.26, 'bishop-black': 0.26,
+    'rook-white': 0.276, 'rook-black': 0.276, 'queen-white': 0.238, 'queen-black': 0.238, 'king-white': 0.246, 'king-black': 0.246 };
+  function draw(ctx, img, cx, cy, size, alpha, body) {
     if (!ready(img)) return;
     var s = size / Math.max(img.naturalWidth, img.naturalHeight);
     ctx.globalAlpha = alpha === undefined ? 1 : alpha;
-    ctx.drawImage(img, cx - img.naturalWidth * s / 2, cy - img.naturalHeight * s / 2, img.naturalWidth * s, img.naturalHeight * s);
+    ctx.drawImage(img, cx - img.naturalWidth * s * (body || 0.5), cy - img.naturalHeight * s / 2, img.naturalWidth * s, img.naturalHeight * s);
     ctx.globalAlpha = 1;
   }
 
@@ -42,7 +46,7 @@
             b.y -= b.vy * dt;
             b.x += Math.sin(time * 0.8 + b.phase) * 18 * scale * dt;
             if (b.y < -b.r * 1.2) bubbles[i] = b = make(true);
-            draw(ctx, env.sprite(b.piece, b.side), b.x, b.y, b.r * 1.15, 0.95);
+            draw(ctx, env.sprite(b.piece, b.side), b.x, b.y, b.r * 1.15, 0.95, BODY[b.piece + '-' + b.side]);
             var shell = ctx.createRadialGradient(b.x, b.y, b.r * 0.6, b.x, b.y, b.r);
             shell.addColorStop(0, 'rgba(160,220,255,0.02)');
             shell.addColorStop(1, 'rgba(160,220,255,0.38)');

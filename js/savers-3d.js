@@ -433,6 +433,8 @@
   }
 
   var grid = 7, cells = grid * grid, step = 2.5, ceiling = 2.55;
+  // Floor squares are 0.5 wide and a cell centre is a square centre, so pieces stand 1.0 from it, in the middle of a square.
+  var ahead = 1.0;
   var mx = [1, 0, -1, 0], mz = [0, 1, 0, -1];
   function quad(out, a, b, c, d, nx, ny, nz) {
     function corner(p) { put(out, p[0], p[1], p[2], nx, ny, nz, white); }
@@ -520,7 +522,7 @@
         if (at !== exit && at !== knight && ((doors[at] & (doors[at] - 1)) || Math.random() > 0.7)) continue;
         d = edges[at].indexOf(parent[at]);
         statues.push({
-          x: centerX(at) - mx[d] * 0.83, z: centerZ(at) - mz[d] * 0.83,
+          x: centerX(at) - mx[d] * ahead, z: centerZ(at) - mz[d] * ahead,
           type: at === exit ? 0 : at === knight ? 4 : 1 + at % 5
         });
       }
@@ -546,7 +548,7 @@
         for (var k = 0; k < many; k++) {
           var corner = (first + k) % 4;
           statues.push({
-            x: centerX(at) + (corner & 1 ? 0.86 : -0.86), z: centerZ(at) + (corner & 2 ? 0.86 : -0.86),
+            x: centerX(at) + (corner & 1 ? ahead : -ahead), z: centerZ(at) + (corner & 2 ? ahead : -ahead),
             type: Math.floor(Math.random() * 6), small: 0.42 + Math.random() * 0.2
           });
         }
@@ -592,7 +594,7 @@
       // At a pause, step back and lower the eye so the piece ahead sits in the middle of the view.
       var ease = settle * settle * (3 - 2 * settle), back = 0.75 * ease, eye = 1.04 + bob - 0.24 * ease;
       var aim = segment === path.length - 1 ? 0.58 : 0.28;
-      var tilt = -0.085 * (1 - ease) + ease * (aim - eye) / (0.83 + back);
+      var tilt = -0.085 * (1 - ease) + ease * (aim - eye) / (ahead + back);
       art.begin(x - Math.cos(heading) * back, eye, z - Math.sin(heading) * back,
         Math.cos(heading), tilt, Math.sin(heading), 1.38);
       art.scene(walls, 1);

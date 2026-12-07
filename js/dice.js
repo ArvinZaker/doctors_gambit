@@ -313,11 +313,11 @@
       var again = boardEl.querySelector('[data-key="' + focus + '"]');
       if (again) again.focus();
     }
-    turnEl.setAttribute('class', 'dice-turn is-' + turn);
-    turnEl.setAttribute('aria-label', cap(turn) + ' to move');
-    turnEl.querySelector('title').textContent = cap(turn) + ' to move';
-    turnEl.style.visibility = mode === 'set' && !playing() ? 'hidden' : 'visible';
     var setup = mode === 'set' && next < order.length;
+    var side = setup ? board[order[next]].color : turn;
+    turnEl.setAttribute('class', 'dice-turn is-' + side);
+    turnEl.setAttribute('aria-label', cap(side) + (setup ? ' pawns are being rolled' : ' to move'));
+    turnEl.querySelector('title').textContent = cap(side) + (setup ? ' pawns are being rolled' : ' to move');
     rollButton.disabled = busy || !!over || (setup ? false : !(mode === 'risk' && selected && board[selected].piece === 'pawn' && !rolled));
     allButton.disabled = busy || !setup;
     resetButton.disabled = busy;
@@ -354,13 +354,13 @@
   }
 
   async function setNext(ms) {
-    var k = order[next], spot = k.split(',');
+    var k = order[next], spot = k.split(','), side = cap(board[k].color);
     var got = await throwDie(ms);
     board[k].piece = got.piece;
     next++;
     drawBoard();
     say.textContent = next < order.length
-      ? name(+spot[0], +spot[1]) + ': ' + got.piece + '. ' + (order.length - next) + ' pawns left to roll.'
+      ? side + ' ' + name(+spot[0], +spot[1]) + ': ' + got.piece + '. ' + (order.length - next) + ' pawns left to roll.'
       : 'All thirty pawns are set. White moves first. Click a piece to see where it can go.';
   }
 
@@ -375,10 +375,10 @@
     shown = moves(got.piece, spot[0], spot[1], turn, at);
     var reach = shown.go.length + shown.hit.length;
     if (reach) {
-      say.textContent = 'Rolled ' + got.n + ': ' + got.piece + '. Pick a marked square.';
+      say.textContent = cap(turn) + ' rolled ' + got.n + ': ' + got.piece + '. Pick a marked square.';
       drawBoard();
     } else {
-      say.textContent = 'Rolled ' + got.n + ': ' + got.piece + '. It has no move, so ' + turn + ' loses the turn.';
+      say.textContent = cap(turn) + ' rolled ' + got.n + ': ' + got.piece + '. It has no move, so the turn is lost.';
       endTurn();
     }
   }

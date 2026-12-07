@@ -79,11 +79,14 @@
     return snake;
   }
 
+  // Clear this many waves to win. The wave 30 king is the last boss. You can keep going after that.
+  var WIN_WAVE = 30;
+
   function newGame() {
     var path = makePath(), road = {};
     path.forEach(function (p) { road[key(p[0], p[1])] = true; });
     return { path: path, road: road, towers: [], enemies: [], queue: [], spawnIn: 0, wave: 0, active: false,
-      money: START_MONEY, lives: START_LIVES, over: false, kills: 0, sent: 0, pops: [], next: waveList(1), total: 0 };
+      money: START_MONEY, lives: START_LIVES, over: false, won: false, kills: 0, sent: 0, pops: [], next: waveList(1), total: 0 };
   }
 
   function towerAt(g, c, r) {
@@ -195,13 +198,14 @@
     if (g.lives <= 0) { g.lives = 0; g.over = true; g.active = false; return; }
     if (g.active && !g.queue.length && !g.enemies.length) {
       g.active = false;
+      if (g.wave >= WIN_WAVE) g.won = true;
       g.money += Math.round(15 * payScale(g.wave) + g.wave * 4);
     }
   }
 
   var api = { COLS: COLS, ROWS: ROWS, CELL: CELL, TOWERS: TOWERS, ENEMIES: ENEMIES, pattern: pattern, makePath: makePath,
     newGame: newGame, place: place, upgrade: upgrade, upgradeCost: upgradeCost, sell: sell, sellValue: sellValue,
-    startWave: startWave, step: step, towerAt: towerAt, key: key };
+    startWave: startWave, step: step, WIN_WAVE: WIN_WAVE, towerAt: towerAt, key: key };
   if (typeof window === 'undefined') { module.exports = api; return; }
   window.DGDefense = api;
 
@@ -222,7 +226,7 @@
   }
   var TINT = ['#A8693A', '#C3C9D2', '#E6C27A', '#7FB3D5', '#C58CF0'];
   var PAWN_X = W - 5 * 78 + 4;
-  var drops = [];
+  var drops = [], celebrated = false, banner = 0;
   var game = newGame(), cursor = null, speed = 1, running = false, last = 0, drag = null, armed = false;
   canvas.width = W; canvas.height = H;
 
@@ -275,6 +279,7 @@
         ' squares for ' + now.dmg + ' damage every ' + now.every + ' s. ' +
         (next === null ? 'The queen is the top piece.' : 'Upgrade to ' + TOWERS[t.tier + 1].name + ' costs ' + next + '.') + ' Selling gives ' + sellValue(t) + '.';
     } else if (armed) line = 'Tap a board square to place the pawn.';
+    else if (game.won) line = 'You won: all ' + WIN_WAVE + ' waves are cleared. Keep sending waves, or start a new map.';
     else line = 'Drag the pawn onto a board square to build it, then click it to upgrade. Gold squares are the road squares it covers.';
     info.textContent = line;
     var next2 = t ? upgradeCost(t) : null;
@@ -302,7 +307,7 @@
     ctx.fillStyle = GOLD;
     ctx.fillRect(0, HUD - 2, W, 2);
     piece('knight', 8, 8, 32, PAPER, INK);
-    text('Wave ' + game.wave, 46, 25, 22, '#F4E9D0');
+    text('Wave ' + game.wave + '/' + WIN_WAVE, 46, 25, 20, PAPER);
     ctx.beginPath();
     ctx.arc(150, 25, 11, 0, 6.2832);
     ctx.fillStyle = '#E6C27A';
@@ -444,19 +449,31 @@
       ctx.beginPath(); ctx.ellipse(drag.x, drag.y + 26, 20, 6, 0, 0, 6.2832); ctx.fill();
       piece('pawn', drag.x - 24, drag.y - 30, 48, PAPER, INK);
     }
+    if (banner > 0) {
+      ctx.globalAlpha = Math.min(1, banner);
+      ctx.fillStyle = GOLD;
+      ctx.fillRect(W / 2 - 250, H / 2 - 52, 500, 104);
+      ctx.strokeStyle = INK; ctx.lineWidth = 3;
+      ctx.strokeRect(W / 2 - 244, H / 2 - 46, 488, 92);
+      text('You win!', W / 2, H / 2 - 14, 44, INK, 'center');
+      text('All ' + WIN_WAVE + ' waves cleared. Keep going or start a new map.', W / 2, H / 2 + 28, 19, INK, 'center');
+      ctx.globalAlpha = 1;
+    }
     describe();
   }
 
   function frame(now) {
     var dt = Math.min(0.05, (now - last) / 1000);
     last = now;
+    banner = Math.max(0, banner - dt);
     drops.forEach(function (d) { d.age += dt; });
     drops = drops.filter(function (d) { return d.age < 0.3; });
     var steps = speed * 2, h = dt * speed / steps;
     for (var i = 0; i < steps; i++) step(game, h);
+    if (game.won && !celebrated) { celebrated = true; banner = 5; }
     draw();
     var flashing = game.towers.some(function (tw) { return tw.flash > 0; });
-    if (game.active || flashing || drops.length) requestAnimationFrame(frame); else running = false;
+    if (game.active || flashing || drops.length || banner > 0) requestAnimationFrame(frame); else running = false;
   }
 
   function kick() {
@@ -471,7 +488,7 @@
   }
   function doSell() { var t = spot(); if (t) { sell(game, t); cursor = null; } kick(); }
   function send() { startWave(game); kick(); }
-  function newMap() { game = newGame(); cursor = null; armed = false; running = false; kick(); }
+  function newMap() { game = newGame(); celebrated = false; banner = 0; cursor = null; armed = false; running = false; kick(); }
 
   function cellAt(event) {
     var box = canvas.getBoundingClientRect();

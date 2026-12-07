@@ -229,6 +229,9 @@
   var drops = [], celebrated = false, banner = 0;
   var game = newGame(), cursor = null, speed = 1, running = false, last = 0, drag = null, armed = false;
   canvas.width = W; canvas.height = H;
+  var dragPawn = pawnButton.querySelector('svg').cloneNode(true);
+  dragPawn.style.cssText = 'position:fixed;z-index:100;pointer-events:none;display:none;transform:translate(-50%,-50%);filter:drop-shadow(0 4px 3px #0008);fill:#F4E9D0;stroke:#2B1A12;stroke-width:2';
+  document.body.appendChild(dragPawn);
 
   function glyph(name) {
     if (shapes[name]) return shapes[name];
@@ -343,7 +346,7 @@
       ctx.fillStyle = (c + r) % 2 ? '#E9D3A5' : '#B98A55';
       ctx.fillRect(c * CELL, r * CELL, CELL, CELL);
     }
-    // The road is a lane of dark inlaid squares, each with an arrow to the next. It ends at the king you defend.
+    // An arrow marks the road entrance. The king marks the destination.
     var path = game.path;
     path.forEach(function (p, i) {
       var x = p[0] * CELL, y = p[1] * CELL, last = i === path.length - 1;
@@ -352,22 +355,23 @@
       ctx.strokeStyle = last ? INK : 'rgba(230,194,122,0.4)';
       ctx.lineWidth = 2;
       ctx.strokeRect(x + 3, y + 3, CELL - 6, CELL - 6);
-      var q = path[i + 1];
-      if (q) {
+      if (i === 0 && !last) {
+        var q = path[i + 1];
         ctx.save();
         ctx.translate(x + CELL / 2, y + CELL / 2);
         ctx.rotate(Math.atan2(q[1] - p[1], q[0] - p[0]));
         ctx.fillStyle = 'rgba(230,194,122,0.6)';
         ctx.beginPath(); ctx.moveTo(9, 0); ctx.lineTo(-6, -10); ctx.lineTo(-2, 0); ctx.lineTo(-6, 10); ctx.closePath(); ctx.fill();
         ctx.restore();
-      } else {
+      } else if (last) {
         piece('king', x + 6, y + 4, CELL - 12, PAPER, INK);
       }
     });
   }
 
   function drawPatterns() {
-    var t = spot(), target = drag && drag.cell ? drag.cell : (cursor && !t && !game.road[key(cursor.c, cursor.r)] ? cursor : null);
+    var moving = drag && drag.moved, t = moving ? null : spot();
+    var target = moving ? drag.cell : (cursor && !t && !game.road[key(cursor.c, cursor.r)] ? cursor : null);
     var cells = t ? pattern(TOWERS[t.tier].name, t.c, t.r) : (target ? pattern('pawn', target.c, target.r) : []);
     cells.forEach(function (p) {
       var road = game.road[key(p[0], p[1])];
@@ -381,7 +385,7 @@
       ctx.fillStyle = 'rgba(214,48,48,' + (0.5 * tw.flash / 0.18).toFixed(2) + ')';
       pattern(TOWERS[tw.tier].name, tw.c, tw.r).forEach(function (p) { ctx.fillRect(p[0] * CELL, p[1] * CELL, CELL, CELL); });
     });
-    var mark = drag && drag.cell ? drag.cell : cursor;
+    var mark = moving ? drag.cell : cursor;
     if (mark) {
       var fine = !game.road[key(mark.c, mark.r)] && !towerAt(game, mark.c, mark.r);
       ctx.strokeStyle = drag ? (fine && game.money >= TOWERS[0].cost ? '#7FE08A' : '#FF7A6A') : '#FFF3C4';
@@ -444,11 +448,6 @@
     }
     ctx.restore();
     drawHud();
-    if (drag && drag.moved && drag.x !== undefined) {
-      ctx.fillStyle = 'rgba(0,0,0,0.35)';
-      ctx.beginPath(); ctx.ellipse(drag.x, drag.y + 26, 20, 6, 0, 0, 6.2832); ctx.fill();
-      piece('pawn', drag.x - 24, drag.y - 30, 48, PAPER, INK);
-    }
     if (banner > 0) {
       ctx.globalAlpha = Math.min(1, banner);
       ctx.fillStyle = GOLD;
@@ -488,7 +487,7 @@
   }
   function doSell() { var t = spot(); if (t) { sell(game, t); cursor = null; } kick(); }
   function send() { startWave(game); kick(); }
-  function newMap() { game = newGame(); celebrated = false; banner = 0; cursor = null; armed = false; running = false; kick(); }
+  function newMap() { clearDrag(); game = newGame(); celebrated = false; banner = 0; cursor = null; armed = false; running = false; kick(); }
 
   function cellAt(event) {
     var box = canvas.getBoundingClientRect();
@@ -506,24 +505,37 @@
   // and the next click on the board places it.
   function overPawn(hit) { return hit.y >= 0 && hit.y < HUD && hit.x >= PAWN_X - 3 && hit.x < PAWN_X + 71; }
   function dragStart(event, holder) {
-    if (game.over) return;
+    if (game.over || drag || event.button !== 0) return;
     event.preventDefault();
     holder.setPointerCapture(event.pointerId);
-    drag = { startX: event.clientX, startY: event.clientY, moved: false };
+    drag = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, moved: false };
   }
   function dragMove(event) {
-    if (!drag) return;
+    if (!drag || drag.pointerId !== event.pointerId) return;
     if (Math.abs(event.clientX - drag.startX) + Math.abs(event.clientY - drag.startY) > 6) drag.moved = true;
     if (!drag.moved) return;
     var hit = cellAt(event);
-    drag.x = hit.x; drag.y = hit.y;
+    var size = 48 * canvas.clientWidth / W + 'px';
+    dragPawn.style.width = dragPawn.style.height = size;
+    dragPawn.style.left = event.clientX + 'px';
+    dragPawn.style.top = event.clientY + 'px';
+    dragPawn.style.display = 'block';
     drag.cell = hit.ok ? { c: hit.c, r: hit.r } : null;
     draw();
   }
-  function dragEnd() {
-    if (!drag) return;
-    var was = drag;
+  function clearDrag() {
     drag = null;
+    dragPawn.style.display = 'none';
+  }
+  function cancelDrag(event) {
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    clearDrag();
+    draw();
+  }
+  function dragEnd(event) {
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    var was = drag;
+    clearDrag();
     if (!was.moved) armed = !armed;
     else if (was.cell) { build(was.cell.c, was.cell.r); armed = false; }
     draw();
@@ -544,12 +556,14 @@
     canvas.style.cursor = !game.over && overPawn(cellAt(event)) ? 'grab' : '';
   });
   canvas.addEventListener('pointerup', dragEnd);
-  canvas.addEventListener('pointercancel', function () { drag = null; draw(); });
+  canvas.addEventListener('pointercancel', cancelDrag);
+  canvas.addEventListener('lostpointercapture', cancelDrag);
 
   pawnButton.addEventListener('pointerdown', function (event) { dragStart(event, pawnButton); });
   pawnButton.addEventListener('pointermove', dragMove);
   pawnButton.addEventListener('pointerup', dragEnd);
-  pawnButton.addEventListener('pointercancel', function () { drag = null; draw(); });
+  pawnButton.addEventListener('pointercancel', cancelDrag);
+  pawnButton.addEventListener('lostpointercapture', cancelDrag);
 
   canvas.addEventListener('keydown', function (event) {
     var moves = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }, k = event.key;

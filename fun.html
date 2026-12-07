@@ -15,7 +15,7 @@
   <meta property="og:url" content="https://arvinzaker.github.io/doctors_gambit/fun.html">
   <meta property="og:image" content="https://arvinzaker.github.io/doctors_gambit/assets/dg-instagram-1080.png">
   <link rel="alternate" type="application/rss+xml" title="Doctor's Gambit events" href="feed.xml">
-  <link rel="stylesheet" href="css/style.css?v=37">
+  <link rel="stylesheet" href="css/style.css?v=38">
   <script src="js/site.js?v=2"></script>
 </head>
 <body>
@@ -125,24 +125,36 @@
       <h3 id="dice-sample">Sample player</h3>
       <div class="dice-player" id="dice-player">
         <div class="dice-modes" role="group" aria-label="Way to play">
-          <button type="button" data-mode="set" aria-pressed="true">I. Set the pieces</button>
-          <button type="button" data-mode="risk" aria-pressed="false">II. Risk it</button>
+          <button type="button" data-mode="set" aria-pressed="true" title="Way I: set the pieces first"><svg viewBox="0 0 80 80" aria-hidden="true"><use href="#piece-rook" width="80" height="80"/></svg><span>I. Set the pieces</span></button>
+          <button type="button" data-mode="risk" aria-pressed="false" title="Way II: risk it every turn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7zm0 4l-5 3 5 3 5-3zm-5 5.5v3.3l4 2.3v-3.3zm10 0l-4 2.3v3.3l4-2.3z"/></svg><span>II. Risk it</span></button>
         </div>
         <div class="dice-table">
-          <div class="dice-die" aria-hidden="true"><svg viewBox="0 0 100 100"><polygon points="50,4 93,28 93,72 50,96 7,72 7,28"/><polygon class="dice-facet" points="50,4 93,28 50,40 7,28"/><polygon class="dice-facet" points="7,72 50,60 93,72 50,96"/></svg><output>20</output></div>
-          <div class="dice-board" role="group" aria-label="Board"></div>
+          <div class="dice-stage">
+            <div class="dice-d20" aria-hidden="true"></div>
+            <div class="dice-shadow" aria-hidden="true"></div>
+            <p class="dice-result" aria-hidden="true"><svg viewBox="0 0 80 80"><use href="#piece-queen" width="80" height="80"/></svg><output>20</output></p>
+          </div>
+          <div class="dice-board-wrap">
+            <svg class="dice-turn is-white" viewBox="0 0 80 80" role="img" aria-label="White to move"><title>White to move</title><use href="#piece-king" width="80" height="80"/></svg>
+            <div class="dice-board" role="group" aria-label="Board"></div>
+          </div>
         </div>
-        <p class="dice-say" role="status" aria-live="polite">Roll once for each of your fifteen pawns. The king stays on e1.</p>
+        <p class="dice-say" role="status" aria-live="polite"></p>
         <div class="dice-buttons">
-          <button type="button" class="dice-roll">Roll the army (15 rolls)</button>
-          <button type="button" class="dice-reset">Clear the tally</button>
+          <button type="button" class="dice-roll" title="Roll the d20" aria-label="Roll the d20"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7zm0 4l-5 3 5 3 5-3zm-5 5.5v3.3l4 2.3v-3.3zm10 0l-4 2.3v3.3l4-2.3z"/></svg><span>Roll</span></button>
+          <button type="button" class="dice-all" title="Roll every pawn at once" aria-label="Roll every remaining pawn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v14l8-7zm9 0v14l8-7z"/></svg><span>Roll all</span></button>
+          <button type="button" class="dice-reset" title="New game and clear the tally" aria-label="New game and clear the tally"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 8 8h-3a5 5 0 1 1-5-5v3l5-4-5-4z"/></svg><span>Reset</span></button>
         </div>
         <table class="dice-tally">
-          <caption>Rolls so far: <span class="dice-total">0 rolls</span>. The more you roll, the closer you get to the table.</caption>
-          <thead><tr><th scope="col">Piece</th><th scope="col">Rolled</th><th scope="col">Seen</th><th scope="col">Table</th></tr></thead>
+          <caption>Rolls so far: <span class="dice-total">0 rolls</span></caption>
+          <thead><tr><th scope="col"><span class="dice-hidden">Piece</span></th><th scope="col">Rolled</th><th scope="col">Seen</th><th scope="col">Table</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
+    </section>
+    <section class="practice-section" id="more" aria-labelledby="more-title">
+      <h2 id="more-title">More to find</h2>
+      <p>More games are being developed by Arvin. That website is under construction.</p>
     </section>
   </main>
 
@@ -155,7 +167,7 @@
   <script src="js/drop.js?v=2" defer></script>
   <script src="js/run.js?v=3" defer></script>
   <script src="js/defense.js?v=3" defer></script>
-  <script src="js/dice.js?v=1" defer></script>
+  <script src="js/dice.js?v=2" defer></script>
   <script src="js/saver.js?v=2" defer></script>
   <script src="js/mesh.js?v=1" defer></script>
   <script src="js/savers-2d.js?v=2" defer></script>

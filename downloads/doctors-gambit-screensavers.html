@@ -1189,11 +1189,25 @@ window.DGMesh = {"king":[-0.0614,0.958,0.0169,0.0615,0.958,0.0169,0.0615,0.958,-
   // Where the piece body is centred, as a share of the image width (measured from the images).
   var BODY = { 'pawn-white': 0.34, 'pawn-black': 0.34, 'knight-white': 0.284, 'knight-black': 0.31, 'bishop-white': 0.26, 'bishop-black': 0.26,
     'rook-white': 0.276, 'rook-black': 0.276, 'queen-white': 0.238, 'queen-black': 0.238, 'king-white': 0.246, 'king-black': 0.246 };
+  // The renders have a soft shadow (at most 35% opaque) and a fully opaque piece. Floating pieces look better without it.
+  function bare(img) {
+    if (img.bare) return img.bare;
+    try {
+      var c = document.createElement('canvas'), x = c.getContext('2d');
+      c.width = img.naturalWidth; c.height = img.naturalHeight;
+      x.drawImage(img, 0, 0);
+      var d = x.getImageData(0, 0, c.width, c.height), px = d.data;
+      for (var i = 3; i < px.length; i += 4) px[i] = Math.max(0, Math.min(255, (px[i] - 100) * 2.55));
+      x.putImageData(d, 0, 0);
+      return (img.bare = c);
+    } catch (e) { return (img.bare = img); }
+  }
   function draw(ctx, img, cx, cy, size, alpha, body) {
     if (!ready(img)) return;
-    var s = size / Math.max(img.naturalWidth, img.naturalHeight);
+    if (body) img = bare(img);
+    var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, s = size / Math.max(w, h);
     ctx.globalAlpha = alpha === undefined ? 1 : alpha;
-    ctx.drawImage(img, cx - img.naturalWidth * s * (body || 0.5), cy - img.naturalHeight * s / 2, img.naturalWidth * s, img.naturalHeight * s);
+    ctx.drawImage(img, cx - w * s * (body || 0.5), cy - h * s / 2, w * s, h * s);
     ctx.globalAlpha = 1;
   }
 

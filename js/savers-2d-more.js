@@ -101,35 +101,61 @@
   DGSaver.add({
     id: 'rain', name: 'Chess rain', kind: '2d', icon: 'knight-black',
     start: function (canvas, env) {
-      var size = 28, cols = [];
+      var size = 28, cols = [], stamps = {};
+      // Each piece is drawn once into a small canvas per colour, then copied.
+      function stamp(name, fill) {
+        var id = name + fill;
+        if (!stamps[id]) {
+          var c = document.createElement('canvas');
+          c.width = c.height = size;
+          icon(c.getContext('2d'), name, size / 2, 0, size, fill);
+          stamps[id] = c;
+        }
+        return stamps[id];
+      }
+      // A chain of pieces falls down one column at a constant speed: white head, gold tail that fades.
+      function restart(col) {
+        col.speed = rand(150, 380) * size / 28;
+        col.left = Math.floor(rand(7, 22));
+        col.length = col.left;
+        col.spawned = 0;
+        col.timer = 1;
+        col.pieces = [];
+      }
       function setup() {
         size = Math.max(22, Math.round(Math.min(env.width, env.height) / 20));
+        stamps = {};
         cols = [];
-        for (var i = 0; i < Math.floor(env.width / size); i++) cols.push({ row: Math.floor(rand(-30, 0)), rate: rand(4, 10), acc: 0 });
-        env.ctx.fillStyle = '#0b0618';
-        env.ctx.fillRect(0, 0, env.width, env.height);
+        for (var i = 0; i < Math.floor(env.width / size); i++) {
+          var col = { wait: rand(0, 5) };
+          restart(col);
+          cols.push(col);
+        }
       }
       setup();
       return {
         resize: setup,
         frame: function (dt) {
           var ctx = env.ctx;
-          ctx.fillStyle = 'rgba(11,6,24,' + Math.min(0.5, dt * 1.6).toFixed(3) + ')';
+          ctx.fillStyle = '#0b0618';
           ctx.fillRect(0, 0, env.width, env.height);
           cols.forEach(function (col, i) {
-            col.acc += col.rate * dt;
-            while (col.acc >= 1) {
-              col.acc -= 1;
-              col.row++;
-              var x = i * size + size / 2, y = col.row * size, name = pick(PIECES);
-              if (y >= 0 && y < env.height) {
-                icon(ctx, col.last || name, x, y - size, size, '#e6c27a');
-                icon(ctx, name, x, y, size, '#ffffff');
-                col.last = name;
-              }
-              if (y > env.height && Math.random() < 0.06) { col.row = Math.floor(rand(-25, 0)); col.rate = rand(4, 10); }
+            if (col.wait > 0) { col.wait -= dt; return; }
+            col.timer += col.speed * dt / size;
+            while (col.left > 0 && col.timer >= 1) {
+              col.timer -= 1;
+              col.left--;
+              col.pieces.push({ name: pick(PIECES), y: -size + col.timer * size, rank: col.spawned++ });
             }
+            col.pieces.forEach(function (piece) { piece.y += col.speed * dt; });
+            col.pieces = col.pieces.filter(function (piece) { return piece.y < env.height; });
+            if (!col.left && !col.pieces.length) { restart(col); col.wait = rand(0, 3); return; }
+            col.pieces.forEach(function (piece) {
+              ctx.globalAlpha = Math.max(0.06, 1 - piece.rank / col.length);
+              ctx.drawImage(stamp(piece.name, piece.rank ? '#e6c27a' : '#ffffff'), i * size, piece.y);
+            });
           });
+          ctx.globalAlpha = 1;
         },
         stop: function () {}
       };

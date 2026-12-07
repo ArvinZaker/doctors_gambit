@@ -222,6 +222,7 @@
   }
   var TINT = ['#A8693A', '#C3C9D2', '#E6C27A', '#7FB3D5', '#C58CF0'];
   var PAWN_X = W - 5 * 78 + 4;
+  var drops = [];
   var game = newGame(), cursor = null, speed = 1, running = false, last = 0, drag = null, armed = false;
   canvas.width = W; canvas.height = H;
 
@@ -382,18 +383,27 @@
       ctx.lineWidth = 3;
       ctx.strokeRect(mark.c * CELL + 2, mark.r * CELL + 2, CELL - 4, CELL - 4);
     }
-    if (drag && drag.x !== undefined) piece('pawn', drag.x - 21, drag.y - HUD - 24, 42, 'rgba(244,233,208,0.9)', '#2B1A12');
   }
 
   function drawTowers() {
     game.towers.forEach(function (tw) {
       var x = tw.c * CELL + CELL / 2, y = tw.r * CELL + CELL / 2;
+      var drop = drops.filter(function (d) { return d.c === tw.c && d.r === tw.r; })[0];
+      if (drop) {
+        var u = Math.min(1, drop.age / 0.3);
+        ctx.strokeStyle = 'rgba(230,194,122,' + (0.8 * (1 - u)).toFixed(2) + ')';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(x, y, 24 + 22 * u, 0, 6.2832); ctx.stroke();
+        ctx.save();
+        ctx.translate(x, y); ctx.scale(1 + 0.5 * (1 - u) * (1 - u), 1 + 0.5 * (1 - u) * (1 - u)); ctx.translate(-x, -y);
+      }
       ctx.fillStyle = 'rgba(0,0,0,0.35)';
       ctx.beginPath(); ctx.ellipse(x, y + 20, 19, 6, 0, 0, 6.2832); ctx.fill();
       ctx.beginPath(); ctx.arc(x, y, 24, 0, 6.2832);
       ctx.fillStyle = '#2B1A12'; ctx.fill();
       ctx.lineWidth = 4; ctx.strokeStyle = TINT[tw.tier]; ctx.stroke();
       piece(TOWERS[tw.tier].name, x - 19, y - 21, 38, '#F4E9D0', '#2B1A12');
+      if (drop) ctx.restore();
     });
   }
 
@@ -429,22 +439,29 @@
     }
     ctx.restore();
     drawHud();
+    if (drag && drag.moved && drag.x !== undefined) {
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.beginPath(); ctx.ellipse(drag.x, drag.y + 26, 20, 6, 0, 0, 6.2832); ctx.fill();
+      piece('pawn', drag.x - 24, drag.y - 30, 48, PAPER, INK);
+    }
     describe();
   }
 
   function frame(now) {
     var dt = Math.min(0.05, (now - last) / 1000);
     last = now;
+    drops.forEach(function (d) { d.age += dt; });
+    drops = drops.filter(function (d) { return d.age < 0.3; });
     var steps = speed * 2, h = dt * speed / steps;
     for (var i = 0; i < steps; i++) step(game, h);
     draw();
     var flashing = game.towers.some(function (tw) { return tw.flash > 0; });
-    if (game.active || flashing) requestAnimationFrame(frame); else running = false;
+    if (game.active || flashing || drops.length) requestAnimationFrame(frame); else running = false;
   }
 
   function kick() {
     draw();
-    if (!running && (game.active)) { running = true; last = performance.now(); requestAnimationFrame(frame); }
+    if (!running && (game.active || drops.length)) { running = true; last = performance.now(); requestAnimationFrame(frame); }
   }
 
   function act() {
@@ -464,7 +481,7 @@
   }
 
   function build(c, r) {
-    if (place(game, c, r)) { cursor = { c: c, r: r }; return true; }
+    if (place(game, c, r)) { cursor = { c: c, r: r }; drops.push({ c: c, r: r, age: 0 }); kick(); return true; }
     return false;
   }
 

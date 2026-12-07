@@ -9,10 +9,7 @@
     { piece: 'queen', to: 20, share: 5 }
   ];
   var POINTS = { pawn: 1, knight: 3, bishop: 3, rook: 5, queen: 9 };
-  var KNIGHT = [[1, 2], [2, 1], [2, -1], [1, -2], [-1, -2], [-2, -1], [-2, 1], [-1, 2]];
-  var DIAG = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
-  var STRAIGHT = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-  var RAYS = { bishop: DIAG, rook: STRAIGHT, queen: DIAG.concat(STRAIGHT) };
+  var LETTER = { pawn: 'p', knight: 'n', bishop: 'b', rook: 'r', queen: 'q', king: 'k' };
 
   function pieceFor(n) {
     for (var i = 0; i < TABLE.length; i++) if (n <= TABLE[i].to) return TABLE[i].piece;
@@ -20,40 +17,55 @@
 
   function roll() { return 1 + Math.floor(Math.random() * 20); }
 
-  function inside(f, r) { return f >= 0 && f < 8 && r >= 0 && r < 8; }
+  function engine() {
+    return typeof window !== 'undefined' && window.DGChess ? window.DGChess.Chess : api.Chess;
+  }
 
-  // Squares a piece of `color` standing on file f, rank r (0 is rank 1) can reach.
-  // `at(f, r)` returns the piece standing there ({piece, color}) or nothing.
-  // go: empty squares. hit: squares holding an enemy piece it can take.
-  function moves(piece, f, r, color, at) {
-    var go = [], hit = [];
-    function look(x, y) {
-      var there = at(x, y);
-      if (!there) { go.push([x, y]); return true; }
-      if (there.color !== color) hit.push([x, y]);
-      return false;
-    }
-    if (piece === 'pawn') {
-      var d = color === 'white' ? 1 : -1, home = color === 'white' ? 1 : 6;
-      if (inside(f, r + d) && !at(f, r + d)) {
-        go.push([f, r + d]);
-        if (r === home && !at(f, r + 2 * d)) go.push([f, r + 2 * d]);
+  // The board as a FEN string for chess.js. `swapKey` can stand a different piece on one square.
+  function fen(board, side, swapKey, swapPiece) {
+    var rows = [];
+    for (var r = 7; r >= 0; r--) {
+      var row = '', empty = 0;
+      for (var f = 0; f < 8; f++) {
+        var k = f + ',' + r, there = board[k];
+        if (!there) { empty++; continue; }
+        if (empty) { row += empty; empty = 0; }
+        var letter = LETTER[k === swapKey ? swapPiece : there.piece];
+        row += there.color === 'white' ? letter.toUpperCase() : letter;
       }
-      [-1, 1].forEach(function (s) {
-        var there = inside(f + s, r + d) && at(f + s, r + d);
-        if (there && there.color !== color) hit.push([f + s, r + d]);
-      });
-    } else if (piece === 'knight' || piece === 'king') {
-      (piece === 'knight' ? KNIGHT : DIAG.concat(STRAIGHT)).forEach(function (s) {
-        if (inside(f + s[0], r + s[1])) look(f + s[0], r + s[1]);
-      });
-    } else {
-      RAYS[piece].forEach(function (s) {
-        for (var x = f + s[0], y = r + s[1]; inside(x, y); x += s[0], y += s[1]) if (!look(x, y)) break;
-      });
+      rows.push(row + (empty || ''));
     }
+    return rows.join('/') + ' ' + (side === 'white' ? 'w' : 'b') + ' - - 0 1';
+  }
+
+  function load(board, side, swapKey, swapPiece) {
+    return new (engine())(fen(board, side, swapKey, swapPiece), { skipValidation: true });
+  }
+
+  // Legal squares for the piece on `k` while it acts as `piece`: go = empty squares, hit = squares with an enemy.
+  function reach(board, k, piece) {
+    var spot = k.split(',').map(Number), go = [], hit = [], seen = {};
+    load(board, board[k].color, k, piece).moves({ square: 'abcdefgh'.charAt(spot[0]) + (spot[1] + 1), verbose: true })
+      .forEach(function (m) {
+        if (seen[m.to]) return;
+        seen[m.to] = true;
+        var to = [m.to.charCodeAt(0) - 97, Number(m.to.charAt(1)) - 1];
+        (board[to[0] + ',' + to[1]] ? hit : go).push(to);
+      });
     return { go: go, hit: hit };
   }
+
+  // Can `side` move at all? With `anyRoll`, a pawn counts if some roll would let it move.
+  function hasMove(board, side, anyRoll) {
+    return Object.keys(board).some(function (k) {
+      var there = board[k];
+      if (there.color !== side) return false;
+      var kinds = anyRoll && there.piece === 'pawn' ? TABLE.map(function (t) { return t.piece; }) : [there.piece];
+      return kinds.some(function (kind) { var m = reach(board, k, kind); return m.go.length + m.hit.length > 0; });
+    });
+  }
+
+  function inCheck(board, side) { return load(board, side).inCheck(); }
 
   // ---- The d20: an icosahedron with exact geometry. ----
   function add(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
@@ -149,7 +161,7 @@
       .map(function (v) { return v.toFixed(5); }).join(',') + ')';
   }
 
-  var api = { TABLE: TABLE, POINTS: POINTS, pieceFor: pieceFor, roll: roll, moves: moves, NUMBERS: NUMBERS,
+  var api = { TABLE: TABLE, POINTS: POINTS, pieceFor: pieceFor, roll: roll, fen: fen, reach: reach, hasMove: hasMove, inCheck: inCheck, NUMBERS: NUMBERS,
     FRAMES: FRAMES, faceOf: faceOf, faceUp: faceUp, qFromMat: qFromMat, qToMat: qToMat, qMul: qMul, qSlerp: qSlerp, qAxis: qAxis,
     EDGE: EDGE, INRADIUS: INRADIUS };
   if (typeof window === 'undefined') { module.exports = api; return; }
@@ -162,17 +174,16 @@
   var resultUse = root.querySelector('.dice-result use'), resultNumber = root.querySelector('.dice-result output');
   var turnEl = root.querySelector('.dice-turn'), turnUse = turnEl.querySelector('use');
   var rollButton = root.querySelector('.dice-roll'), allButton = root.querySelector('.dice-all');
-  var resetButton = root.querySelector('.dice-reset'), tallyBody = root.querySelector('.dice-tally tbody');
+  var resetButton = root.querySelector('.dice-reset');
   var modeButtons = root.querySelectorAll('[data-mode]');
   var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var RADIUS = 70;
   var mode = 'set', busy = false, orientation = qFromMat(faceUp(faceOf(20)));
-  var counts, board, order, next, turn, selected, rolled, shown, over;
+  var board, order, next, turn, selected, rolled, shown, over;
 
   function key(f, r) { return f + ',' + r; }
   function name(f, r) { return 'abcdefgh'.charAt(f) + (r + 1); }
   function cap(word) { return word.charAt(0).toUpperCase() + word.slice(1); }
-  function at(f, r) { return board[key(f, r)]; }
 
   function icon(piece) {
     var svg = document.createElementNS(NS, 'svg');
@@ -298,9 +309,17 @@
           sq.setAttribute('aria-label', name(f, r) + (there ? ', ' + there.color + ' ' + there.piece : ', empty') + (target ? ', move here' : ''));
         }
         if (there) {
-          var art = icon(there.piece);
-          art.setAttribute('class', 'is-' + there.color);
+          var showing = selected === k && rolled ? rolled : there.piece;
+          var art = icon(showing);
+          art.setAttribute('class', 'is-' + there.color + (showing !== there.piece ? ' is-rolled' : ''));
           sq.appendChild(art);
+          if (selected === k && mode === 'risk' && there.piece === 'pawn' && !rolled) {
+            var badge = document.createElement('span');
+            badge.className = 'dice-badge';
+            badge.setAttribute('aria-hidden', 'true');
+            badge.textContent = '?';
+            sq.appendChild(badge);
+          }
         }
         if (selected === k) sq.classList.add('is-selected');
         if (mode === 'set' && next < order.length && order[next] === k) sq.classList.add('is-next');
@@ -319,37 +338,16 @@
     turnEl.setAttribute('aria-label', cap(side) + (setup ? ' pawns are being rolled' : ' to move'));
     turnEl.querySelector('title').textContent = cap(side) + (setup ? ' pawns are being rolled' : ' to move');
     rollButton.disabled = busy || !!over || (setup ? false : !(mode === 'risk' && selected && board[selected].piece === 'pawn' && !rolled));
+    allButton.hidden = !setup;
     allButton.disabled = busy || !setup;
     resetButton.disabled = busy;
   }
-
-  function showTally() {
-    tallyBody.textContent = '';
-    var total = 0;
-    TABLE.forEach(function (t) { total += counts[t.piece]; });
-    TABLE.forEach(function (t) {
-      var row = tallyBody.insertRow(), head = row.insertCell();
-      head.appendChild(icon(t.piece));
-      head.setAttribute('title', cap(t.piece));
-      var label = document.createElement('span');
-      label.className = 'dice-hidden';
-      label.textContent = cap(t.piece);
-      head.appendChild(label);
-      row.insertCell().textContent = counts[t.piece];
-      row.insertCell().textContent = total ? Math.round(counts[t.piece] / total * 100) + '%' : '-';
-      row.insertCell().textContent = t.share + '%';
-    });
-    root.querySelector('.dice-total').textContent = total + (total === 1 ? ' roll' : ' rolls');
-  }
-
-  function count(piece) { counts[piece]++; showTally(); }
 
   // Roll the die once and show it.
   async function throwDie(ms) {
     var n = roll(), piece = pieceFor(n);
     await tumble(n, ms);
     showResult(n, piece);
-    count(piece);
     return { n: n, piece: piece };
   }
 
@@ -372,7 +370,7 @@
     var spot = selected.split(',').map(Number);
     var got = await throwDie(1700);
     rolled = got.piece;
-    shown = moves(got.piece, spot[0], spot[1], turn, at);
+    shown = reach(board, selected, got.piece);
     var reach = shown.go.length + shown.hit.length;
     if (reach) {
       say.textContent = cap(turn) + ' rolled ' + got.n + ': ' + got.piece + '. Pick a marked square.';
@@ -393,7 +391,7 @@
     var there = board[k], spot = k.split(',').map(Number);
     selected = k; rolled = null; shown = null;
     if (there.piece === 'king' || mode === 'set') {
-      shown = moves(there.piece, spot[0], spot[1], turn, at);
+      shown = reach(board, k, there.piece);
       say.textContent = shown.go.length + shown.hit.length
         ? cap(there.color) + ' ' + there.piece + ' on ' + name(spot[0], spot[1]) + '. Pick a marked square.'
         : 'That piece cannot move now. Pick another.';
@@ -404,18 +402,21 @@
   }
 
   function move(k) {
-    var from = selected, taken = board[k];
+    var from = selected, taken = board[k], mover = turn;
     board[k] = board[from];
     delete board[from];
-    if (taken && taken.piece === 'king') {
-      over = turn;
-      selected = null; rolled = null; shown = null;
-      say.textContent = 'King taken. ' + cap(turn) + ' wins. Press reset to play again.';
-      drawBoard();
-      return;
+    var message = taken ? cap(mover) + ' takes the ' + taken.piece + '.' : cap(mover) + ' moves.';
+    turn = mover === 'white' ? 'black' : 'white';
+    selected = null; rolled = null; shown = null;
+    var check = inCheck(board, turn);
+    if (!hasMove(board, turn, mode === 'risk')) {
+      over = check ? mover : 'draw';
+      message = check ? 'Checkmate. ' + cap(mover) + ' wins.' : 'Stalemate. It is a draw.';
+    } else if (check) {
+      message += ' ' + cap(turn) + ' is in check.';
     }
-    say.textContent = (taken ? cap(turn) + ' takes the ' + taken.piece + ' on ' + name.apply(null, k.split(',').map(Number)) + '.' : cap(turn) + ' moves.');
-    endTurn();
+    say.textContent = message;
+    drawBoard();
   }
 
   async function go(action) {
@@ -434,7 +435,6 @@
   }
 
   function reset() {
-    counts = { pawn: 0, knight: 0, bishop: 0, rook: 0, queen: 0 };
     newGame();
     say.textContent = mode === 'set'
       ? 'Both sides have a king and fifteen pawns. Roll the d20 for each pawn, one at a time or all at once.'
@@ -443,7 +443,6 @@
     resultUse.setAttribute('href', '#piece-queen');
     orientation = qFromMat(faceUp(faceOf(20)));
     place(orientation, 0);
-    showTally();
     drawBoard();
   }
 

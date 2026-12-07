@@ -512,13 +512,17 @@ main h2[id],main h3[id],.event-entry{scroll-margin-top:var(--s4)}
 @media (prefers-reduced-motion:reduce){.rules-scroll .scroll-sheet{animation:none}}
 /* dice chess sample player */
 .dice-player{max-width:44rem;margin:var(--s2) auto 0;padding:var(--s2);border:3px solid var(--copper);background:var(--leather-deep)}
-.dice-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .dice-modes{display:flex;gap:var(--s1);flex-wrap:wrap;justify-content:center;margin-bottom:var(--s2)}
 .dice-modes button,.dice-buttons button{display:inline-flex;align-items:center;gap:var(--s1);padding:6px var(--s2);border:2px solid var(--pale-gold);border-radius:4px;background:transparent;color:var(--pale-gold);font:1.1rem var(--font-heading);cursor:pointer}
 .dice-modes svg,.dice-buttons svg{width:1.5rem;height:1.5rem;fill:currentColor;flex:none}
 .dice-modes button[aria-pressed="true"]{background:var(--pale-gold);color:var(--ink)}
 .dice-buttons button:hover:not(:disabled),.dice-buttons button:focus-visible{background:var(--pale-gold);color:var(--ink)}
 .dice-buttons button:disabled{opacity:.45;cursor:default}
+.dice-buttons button[hidden]{display:none}
+.dice-badge{position:absolute;top:2%;right:4%;width:34%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:var(--oxblood);color:var(--pale-gold);font:700 .9rem/1 var(--font-heading);pointer-events:none}
+.dice-sq svg.is-rolled{animation:dice-pop .45s ease-out}
+@keyframes dice-pop{0%{transform:scale(.4) rotate(-40deg)}70%{transform:scale(1.15)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.dice-sq svg.is-rolled{animation:none}}
 .dice-buttons{display:flex;gap:var(--s1);flex-wrap:wrap;justify-content:center;margin:var(--s2) 0}
 .dice-table{display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap;justify-content:center}
 .dice-stage{position:relative;width:12rem;height:14rem;flex:none;perspective:700px;display:flex;flex-direction:column;align-items:center;justify-content:center}
@@ -554,10 +558,6 @@ button.dice-sq:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
 .dice-sq.is-go::after{content:"";position:absolute;width:30%;height:30%;border-radius:50%;background:var(--oxblood);box-shadow:0 0 0 2px #f4e9d0;pointer-events:none}
 .dice-sq.is-hit::after{content:"";position:absolute;inset:8%;border:4px solid var(--oxblood);border-radius:50%;pointer-events:none}
 .dice-say{min-height:3.2em;margin:var(--s2) 0 0;text-align:center}
-.dice-tally{width:100%;border-collapse:collapse;margin-top:var(--s1)}
-.dice-tally caption{text-align:left;margin-bottom:var(--s1)}
-.dice-tally th,.dice-tally td{padding:3px var(--s1);border-bottom:1px solid var(--copper);text-align:left;vertical-align:middle}
-.dice-tally td svg{width:1.6rem;height:1.6rem;fill:var(--pale-gold);stroke:var(--ink);stroke-width:1.5;display:block}
 /* saver downloads */
 .saver-downloads{margin-top:var(--s2);display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap}
 .download-button{display:inline-block;padding:6px var(--s2);border:2px solid var(--pale-gold);border-radius:4px;color:var(--pale-gold);font:1.1rem var(--font-heading);text-decoration:none}

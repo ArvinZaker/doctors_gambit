@@ -371,8 +371,8 @@
     var got = await throwDie(1700);
     rolled = got.piece;
     shown = reach(board, selected, got.piece);
-    var reach = shown.go.length + shown.hit.length;
-    if (reach) {
+    var options = shown.go.length + shown.hit.length;
+    if (options) {
       say.textContent = cap(turn) + ' rolled ' + got.n + ': ' + got.piece + '. Pick a marked square.';
       drawBoard();
     } else {
